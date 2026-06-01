@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HCE Consultoría — Sistema de Gestión Municipal</title>
+  <meta name="description" content="Digitaliza tu ayuntamiento con el sistema de gestión municipal de HCE Consultoría. Capacitación incluida para todo tu equipo."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet"/>
+  <style>
+    /* ════ TOKENS ════ */
+    :root {
+      --stone:  #F6F5F2;   /* warm off-white */
+      --white:  #FFFFFF;
+      --dark:   #1D2633;   /* pizarra profunda — neutral, sin partido */
+      --mid:    #28333F;
+      --ink:    #1A1F2B;
+      --text:   #3A3A3A;
+      --muted:  #676767;
+      --subtle: #9A9A9A;
+      --border: #E3E2DE;
+      --pale:   #ECEAE5;
+      --off:    #F1F0EC;
+      --ac:     #1A7A82;   /* teal — sin asociación política */
+      --ac-lt:  #229099;
+      --ac-dk:  #126069;
+      --ac-gl:  rgba(26,122,130,.12);
+      --ac-bg:  rgba(26,122,130,.07);
+      --ok:     #166534;
+      --err:    #991B1B;
+      --r:      10px;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html{scroll-behavior:smooth;}
+    body{font-family:'DM Sans',sans-serif;color:var(--text);background:var(--white);overflow-x:hidden;line-height:1.65;}
+    @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;}}
+
+    /* ════ TYPOGRAPHY ════ */
+    h1,h2,h3{font-family:'DM Serif Display',serif;line-height:1.1;color:var(--ink);}
+    h4,h5{font-family:'DM Sans',sans-serif;font-weight:600;line-height:1.3;color:var(--ink);}
+    h1{font-size:clamp(2.4rem,5vw,4rem);letter-spacing:-.02em;}
+    h2{font-size:clamp(1.8rem,3.2vw,2.8rem);letter-spacing:-.015em;}
+    h3{font-size:clamp(1.1rem,1.9vw,1.4rem);}
+    h4{font-size:.97rem;}
+    p{line-height:1.75;color:var(--muted);}
+    em{font-style:italic;color:var(--ac);}
+
+    /* ════ LAYOUT ════ */
+    .wrap{max-width:1120px;margin:0 auto;padding:0 2rem;}
+    section{padding:7rem 2rem;}
+    .section-eyebrow{
+      display:inline-flex;align-items:center;gap:.55rem;
+      font-family:'DM Sans',sans-serif;
+      font-size:.67rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+      color:var(--ac);margin-bottom:1.1rem;
+    }
+    .section-eyebrow::before{
+      content:'';display:block;width:16px;height:1.5px;
+      background:currentColor;border-radius:1px;flex-shrink:0;
+    }
+    .section-heading{margin-bottom:1.2rem;margin-top:.1rem;}
+    .section-lead{font-size:1.02rem;color:var(--muted);max-width:540px;line-height:1.85;margin-bottom:.5rem;}
+
+    /* ════ BUTTONS ════ */
+    .btn{
+      display:inline-flex;align-items:center;gap:.5rem;
+      font-family:'DM Sans',sans-serif;font-weight:600;font-size:.9rem;
+      padding:.82rem 1.8rem;border-radius:8px;text-decoration:none;
+      cursor:pointer;border:none;transition:all .2s;white-space:nowrap;
+    }
+    .btn-primary{background:var(--ink);color:#fff;}
+    .btn-primary:hover{background:var(--mid);transform:translateY(-1px);}
+    .btn-outline{background:transparent;color:var(--ink);border:1.5px solid var(--border);}
+    .btn-outline:hover{border-color:var(--ink);}
+    .btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--border);}
+    .btn-ghost:hover{border-color:var(--ink);}
+    .btn-lg{padding:1rem 2.2rem;font-size:1rem;}
+
+    /* ════ NAV ════ */
+    #navbar{
+      position:fixed;top:14px;left:20px;right:20px;z-index:200;
+      display:flex;align-items:center;justify-content:space-between;gap:1rem;
+      padding:.65rem 1.2rem;
+      background:rgba(255,255,255,.97);
+      backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+      border-radius:100px;
+      border:1px solid rgba(0,0,0,.07);
+      box-shadow:0 2px 20px rgba(0,0,0,.06);
+      transition:box-shadow .3s;
+    }
+    #navbar.scrolled{box-shadow:0 4px 28px rgba(0,0,0,.1);}
+    .nav-logo{display:flex;align-items:center;gap:.65rem;text-decoration:none;}
+    .nav-badge{
+      width:30px;height:30px;border-radius:8px;flex-shrink:0;
+      background:var(--dark);
+      display:flex;align-items:center;justify-content:center;
+      font-family:'DM Sans',sans-serif;font-weight:700;font-size:.6rem;color:#fff;letter-spacing:.04em;
+    }
+    .nav-name{font-family:'DM Sans',sans-serif;font-weight:600;font-size:.88rem;color:var(--ink);letter-spacing:-.01em;}
+    .nav-name span{color:var(--ac);}
+    .nav-links{display:flex;gap:1.8rem;list-style:none;}
+    .nav-links a{color:var(--muted);text-decoration:none;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;transition:color .2s;cursor:pointer;}
+    .nav-links a:hover,.nav-links a.active{color:var(--ink);}
+    .nav-actions{display:flex;gap:.55rem;align-items:center;}
+    .nav-brochure-btn{
+      background:transparent;color:var(--muted);padding:.38rem .82rem;border-radius:100px;
+      font-family:'DM Sans',sans-serif;font-weight:500;font-size:.76rem;cursor:pointer;
+      border:1px solid var(--border);transition:all .2s;
+    }
+    .nav-brochure-btn:hover{border-color:var(--ink);color:var(--ink);}
+    .nav-cta-btn{
+      background:var(--dark);color:#fff;padding:.44rem 1.1rem;border-radius:100px;
+      font-family:'DM Sans',sans-serif;font-weight:600;font-size:.79rem;
+      text-decoration:none;transition:background .2s;cursor:pointer;border:none;
+    }
+    .nav-cta-btn:hover{background:var(--mid);}
+    .nav-toggle{display:none;background:none;border:none;cursor:pointer;padding:.3rem;}
+    .nav-toggle-bar{display:block;width:18px;height:1.5px;background:var(--ink);margin:3.5px 0;border-radius:1px;transition:.25s;}
+
+    /* ════ NOSOTROS HERO ════ */
+    #nosotros{background:var(--dark);min-height:100vh;padding:0;display:flex;align-items:center;position:relative;overflow:hidden;}
+    .nosotros-inner{
+      max-width:1120px;margin:0 auto;width:100%;
+      padding:9rem 2rem 6rem;
+      display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start;
+      position:relative;z-index:1;
+    }
+    .nos-eyebrow{
+      display:inline-flex;align-items:center;gap:.5rem;
+      font-family:'DM Sans',sans-serif;font-size:.65rem;font-weight:600;
+      letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.32);
+      margin-bottom:2rem;
+    }
+    .nos-eyebrow svg{flex-shrink:0;opacity:.4;}
+    .nos-title{
+      font-family:'DM Serif Display',serif;
+      font-size:clamp(3rem,5.5vw,5rem);
+      font-weight:400;line-height:1.0;letter-spacing:-.02em;
+      color:#FFFFFF;margin-bottom:.6rem;
+    }
+    .nos-title span{color:var(--ac-lt);}
+    .nos-tagline{
+      font-family:'DM Sans',sans-serif;font-size:clamp(.92rem,1.5vw,1.05rem);
+      font-weight:400;color:rgba(255,255,255,.32);line-height:1.6;margin-bottom:2rem;
+      padding-left:1rem;border-left:1px solid rgba(255,255,255,.1);
+    }
+    .nos-desc{font-size:.93rem;line-height:1.85;color:rgba(255,255,255,.32);max-width:480px;margin-bottom:2.5rem;}
+    .nos-desc strong{color:rgba(255,255,255,.65);font-weight:500;}
+    .nos-ctas{display:flex;flex-direction:column;gap:.7rem;margin-bottom:3rem;align-items:flex-start;}
+    .nos-ctas .btn{min-width:240px;}
+    .nos-ctas .btn-primary{background:var(--ac);color:#fff;}
+    .nos-ctas .btn-primary:hover{background:var(--ac-lt);transform:translateY(-1px);}
+    .nos-ctas .btn-outline{color:rgba(255,255,255,.55);border-color:rgba(255,255,255,.22);}
+    .nos-ctas .btn-outline:hover{border-color:rgba(255,255,255,.32);color:rgba(255,255,255,.75);}
+    .nos-stats{display:flex;gap:2.5rem;flex-wrap:wrap;padding-top:2rem;border-top:1px solid rgba(255,255,255,.06);}
+    .nos-stat-num{font-family:'DM Serif Display',serif;font-size:1.7rem;font-weight:400;color:#fff;line-height:1;margin-bottom:.28rem;}
+    .nos-stat-lbl{font-size:.68rem;color:rgba(255,255,255,.24);font-family:'DM Sans',sans-serif;line-height:1.4;}
+    .nos-right{display:flex;flex-direction:column;gap:.85rem;}
+    .team-card{
+      background:rgba(255,255,255,.03);border-radius:var(--r);padding:1.3rem 1.5rem;
+      border:1px solid rgba(255,255,255,.07);
+      transition:background .2s,border-color .2s;cursor:default;
+    }
+    .team-card:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);}
+    .team-top{display:flex;align-items:center;gap:.85rem;margin-bottom:.75rem;}
+    .team-avatar-lg{
+      width:38px;height:38px;border-radius:8px;flex-shrink:0;
+      background:rgba(255,255,255,.08);
+      display:flex;align-items:center;justify-content:center;
+      font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;color:rgba(255,255,255,.5);
+    }
+    .team-name{font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:600;color:rgba(255,255,255,.75);margin-bottom:.08rem;}
+    .team-role{font-size:.68rem;color:rgba(255,255,255,.26);font-family:'DM Sans',sans-serif;letter-spacing:.03em;}
+    .team-desc{font-size:.78rem;line-height:1.65;color:rgba(255,255,255,.28);margin-bottom:.65rem;}
+    .team-tags{display:flex;flex-wrap:wrap;gap:.28rem;}
+    .team-tag{font-size:.62rem;font-family:'DM Sans',sans-serif;font-weight:500;background:rgba(255,255,255,.05);color:rgba(255,255,255,.32);padding:.12rem .5rem;border-radius:4px;}
+    .sector-strip{display:flex;justify-content:center;gap:2.5rem;margin-top:3rem;padding-top:2.5rem;border-top:1px solid rgba(255,255,255,.06);flex-wrap:wrap;grid-column:1/-1;}
+    .sector-item{display:flex;align-items:center;gap:.5rem;}
+    .sector-icon{width:26px;height:26px;border-radius:6px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;}
+    .sector-icon svg{color:rgba(255,255,255,.24);}
+    .sector-label{font-size:.75rem;color:rgba(255,255,255,.24);font-family:'DM Sans',sans-serif;}
+    @media(max-width:960px){.nosotros-inner{grid-template-columns:1fr;gap:3rem;padding-top:7rem;}.nos-right{display:grid;grid-template-columns:1fr 1fr;}}
+    @media(max-width:600px){.nos-right{grid-template-columns:1fr;}.sector-strip{gap:1.5rem;}.nos-stats{gap:1.4rem;}}
+
+    /* ════ HERO ════ */
+    #hero{background:var(--white);min-height:90vh;padding:7rem 2rem 5rem;display:flex;align-items:center;border-top:1px solid rgba(255,255,255,.04);}
+    .hero-inner{max-width:1120px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;}
+    .hero-kicker{display:inline-flex;align-items:center;gap:.5rem;font-family:'DM Sans',sans-serif;font-size:.67rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ac);margin-bottom:1.5rem;}
+    .hero-kicker::before{content:'';width:14px;height:1.5px;background:var(--ac);border-radius:1px;}
+    .hero-title{color:var(--ink);margin-bottom:1.4rem;}
+    .hero-title em{color:var(--ac);font-style:italic;}
+    .hero-subtitle{font-size:1.02rem;color:var(--muted);line-height:1.8;margin-bottom:2.2rem;max-width:460px;}
+    .hero-btns{display:flex;gap:.9rem;flex-wrap:wrap;}
+    .hero-trust{display:flex;align-items:center;gap:1.5rem;margin-top:2.4rem;padding-top:2rem;border-top:1px solid var(--border);flex-wrap:wrap;}
+    .trust-item{display:flex;align-items:center;gap:.5rem;}
+    .trust-item svg{flex-shrink:0;color:var(--ac);opacity:.5;}
+    .trust-item span{font-size:.75rem;color:var(--subtle);font-family:'DM Sans',sans-serif;}
+    .hero-stats{display:flex;flex-direction:column;gap:.9rem;}
+    .hero-stat-card{background:var(--stone);border:1px solid var(--border);border-radius:var(--r);padding:1.6rem 1.8rem;}
+    .hero-stat-card.accent{background:var(--dark);border-color:transparent;}
+    .hero-stat-num{font-family:'DM Serif Display',serif;font-size:2.8rem;font-weight:400;color:var(--ink);line-height:1;margin-bottom:.32rem;}
+    .hero-stat-card.accent .hero-stat-num{color:#FFFFFF;}
+    .hero-stat-label{font-size:.83rem;color:var(--muted);}
+    .hero-stat-card.accent .hero-stat-label{color:rgba(255,255,255,.32);}
+    .hero-stat-row{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;}
+    .hero-stat-sm{background:var(--stone);border:1px solid var(--border);border-radius:var(--r);padding:1.2rem 1.4rem;}
+    .hero-stat-sm-num{font-family:'DM Serif Display',serif;font-size:2rem;font-weight:400;color:var(--ac);line-height:1;margin-bottom:.22rem;}
+    .hero-stat-sm-label{font-size:.74rem;color:var(--muted);}
+
+    /* ════ PROBLEMA ════ */
+    #problema{background:var(--stone);}
+    .problema-inner{max-width:1120px;margin:0 auto;}
+    .problema-header{margin-bottom:3.5rem;}
+    .problema-grid{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:start;}
+    .pain-list{display:flex;flex-direction:column;gap:.6rem;}
+    .pain-item{display:flex;gap:.9rem;align-items:flex-start;border-radius:8px;padding:1rem 1.2rem;border:1px solid var(--border);background:var(--white);transition:border-color .2s;}
+    .pain-item:hover{border-color:var(--ink);}
+    .pain-icon{width:28px;height:28px;border-radius:6px;flex-shrink:0;background:rgba(153,27,27,.06);display:flex;align-items:center;justify-content:center;}
+    .pain-icon svg{color:var(--err);}
+    .pain-text{font-size:.88rem;color:var(--text);line-height:1.55;}
+    .problema-stats{background:var(--dark);border-radius:var(--r);padding:2rem;position:sticky;top:100px;}
+    .pstat-header{font-family:'DM Sans',sans-serif;font-size:.63rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.18);margin-bottom:1.4rem;}
+    .pstat-row{display:flex;justify-content:space-between;align-items:center;padding:.8rem 0;border-bottom:1px solid rgba(255,255,255,.06);}
+    .pstat-row:last-child{border-bottom:none;}
+    .pstat-label{font-size:.82rem;color:rgba(255,255,255,.32);}
+    .pstat-val{font-family:'DM Sans',sans-serif;font-weight:600;font-size:.93rem;color:var(--ac-lt);}
+    .pstat-val.bad{color:#F87171;}
+
+    /* ════ SERVICIOS ════ */
+    #servicios{background:var(--dark);}
+    #servicios .section-eyebrow{color:rgba(255,255,255,.28);}
+    #servicios .section-eyebrow::before{background:rgba(255,255,255,.28);}
+    #servicios .section-heading{color:#FFFFFF;}
+    #servicios .section-lead{color:rgba(255,255,255,.32);}
+    .servicios-inner{max-width:1120px;margin:0 auto;}
+    .servicios-header{text-align:center;margin-bottom:3.5rem;}
+    .servicios-header .section-lead{margin:0 auto;}
+    .servicios-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;}
+    .serv-card{border-radius:var(--r);padding:2.4rem;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03);transition:border-color .25s,background .25s;}
+    .serv-card:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);}
+    .serv-card.dark{background:var(--ac);border-color:var(--ac);}
+    .serv-card.dark:hover{background:var(--ac-lt);border-color:var(--ac-lt);}
+    .serv-num{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:8px;margin-bottom:1.4rem;font-family:'DM Sans',sans-serif;font-size:.68rem;font-weight:700;letter-spacing:.06em;}
+    .serv-num.light{background:rgba(255,255,255,.07);color:rgba(255,255,255,.38);}
+    .serv-num.dark-num{background:rgba(255,255,255,.16);color:#fff;}
+    .serv-card h3{font-size:1.25rem;margin-bottom:.6rem;color:#FFFFFF;}
+    .serv-card p{font-size:.9rem;line-height:1.7;margin-bottom:1.4rem;color:rgba(255,255,255,.36);}
+    .serv-card.dark p{color:rgba(255,255,255,.82);}
+    .serv-features{list-style:none;display:flex;flex-direction:column;gap:.5rem;}
+    .serv-features li{display:flex;align-items:center;gap:.6rem;font-size:.84rem;color:rgba(255,255,255,.38);}
+    .serv-card.dark .serv-features li{color:rgba(255,255,255,.88);}
+    .serv-check{width:15px;height:15px;border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.09);}
+    .serv-check svg{color:rgba(255,255,255,.8);}
+    .serv-tag{display:inline-block;margin-top:1.6rem;background:rgba(255,255,255,.07);color:rgba(255,255,255,.42);padding:.26rem .82rem;border-radius:4px;font-family:'DM Sans',sans-serif;font-size:.66rem;font-weight:600;letter-spacing:.04em;}
+
+    /* ════ INCLUYE ════ */
+    #incluye{background:var(--white);border-top:1px solid rgba(255,255,255,.04);}
+    .incluye-inner{max-width:1120px;margin:0 auto;}
+    .incluye-header{text-align:center;margin-bottom:3rem;}
+    .incluye-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.85rem;}
+    .inc-card{background:var(--stone);border-radius:var(--r);padding:1.4rem 1rem;border:1px solid var(--border);text-align:center;display:flex;flex-direction:column;align-items:center;gap:.5rem;transition:border-color .2s;cursor:default;}
+    .inc-card:hover{border-color:var(--ink);}
+    .inc-card.featured{background:var(--dark);border-color:transparent;transform:scale(1.06);box-shadow:0 8px 28px rgba(29,38,51,.18);}
+    .inc-card.featured:hover{background:var(--mid);}
+    .inc-badge{font-family:'DM Sans',sans-serif;font-size:.58rem;font-weight:700;letter-spacing:.05em;background:var(--ac);color:#fff;padding:.16rem .6rem;border-radius:4px;margin-bottom:.08rem;}
+    .inc-icon{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--ac-bg);}
+    .inc-card.featured .inc-icon{background:rgba(255,255,255,.07);}
+    .inc-icon svg{color:var(--ac);}
+    .inc-card.featured .inc-icon svg{color:rgba(255,255,255,.45);}
+    .inc-card h4{font-size:.83rem;color:var(--ink);}
+    .inc-card.featured h4{color:#FFFFFF;}
+    .inc-card p{font-size:.72rem;line-height:1.5;}
+    .inc-card.featured p{color:rgba(255,255,255,.35);}
+
+    /* ════ MÓDULOS ════ */
+    #modulos{background:var(--stone);}
+    .modulos-inner{max-width:1120px;margin:0 auto;}
+    .modulos-header{margin-bottom:3rem;}
+    .modulos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.95rem;}
+    .mod-card{background:var(--white);border-radius:var(--r);padding:1.7rem;border:1px solid var(--border);transition:border-color .2s;cursor:default;}
+    .mod-card:hover{border-color:var(--ink);}
+    .mod-num{font-family:'DM Serif Display',serif;font-size:1.7rem;font-weight:400;color:var(--ac);opacity:.28;margin-bottom:.55rem;line-height:1;}
+    .mod-card h4{font-size:.93rem;color:var(--ink);margin-bottom:.38rem;}
+    .mod-card p{font-size:.8rem;line-height:1.6;}
+
+    /* ════ CÓMO FUNCIONA ════ */
+    #como-funciona{background:var(--white);}
+    .pasos-inner{max-width:1120px;margin:0 auto;text-align:center;}
+    .pasos-header{margin-bottom:3.5rem;}
+    .pasos-wrapper{position:relative;}
+    .pasos-connector{position:absolute;top:23px;left:calc(16.66% + 23px);right:calc(16.66% + 23px);height:1px;background:var(--border);z-index:0;}
+    .pasos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;position:relative;z-index:1;}
+    .paso{padding:0 1.2rem 2rem;text-align:center;}
+    .paso-circle{width:46px;height:46px;border-radius:50%;background:var(--dark);color:#fff;font-family:'DM Serif Display',serif;font-weight:400;font-size:1.2rem;display:flex;align-items:center;justify-content:center;margin:0 auto 1.3rem;border:3px solid var(--white);}
+    .paso h4{font-size:.95rem;color:var(--ink);margin-bottom:.45rem;}
+    .paso p{font-size:.84rem;line-height:1.65;}
+
+    /* ════ COMPARATIVO ════ */
+    #comparativo{background:var(--dark);}
+    .comp-inner{max-width:1120px;margin:0 auto;}
+    .comp-quote{text-align:center;padding-bottom:3rem;border-bottom:1px solid rgba(255,255,255,.06);margin-bottom:3rem;}
+    .comp-quote{position:relative;}
+    .comp-quote-mark{display:block;font-family:'DM Serif Display',serif;font-size:7rem;line-height:.5;color:rgba(255,255,255,.06);text-align:center;margin-bottom:-.5rem;pointer-events:none;user-select:none;}
+    .comp-quote p{font-family:'DM Serif Display',serif;font-size:clamp(1.3rem,2.6vw,2rem);font-weight:400;color:rgba(255,255,255,.58);line-height:1.6;max-width:720px;margin:0 auto;font-style:italic;}
+    .comp-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;}
+    .comp-col{padding:2rem 2.5rem;}
+    .comp-col.sin{border-right:1px solid rgba(255,255,255,.06);}
+    .comp-col-label{font-family:'DM Sans',sans-serif;font-size:.66rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-bottom:1.4rem;display:flex;align-items:center;gap:.5rem;}
+    .comp-col.sin .comp-col-label{color:#F87171;}
+    .comp-col.con .comp-col-label{color:#6EE7B7;}
+    .comp-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+    .comp-col.sin .comp-dot{background:#F87171;}
+    .comp-col.con .comp-dot{background:#6EE7B7;}
+    .comp-items{display:flex;flex-direction:column;gap:.45rem;}
+    .comp-item{padding:.58rem .78rem;border-radius:6px;font-size:.86rem;line-height:1.5;}
+    .comp-col.sin .comp-item{color:rgba(248,113,113,.55);background:rgba(248,113,113,.04);}
+    .comp-col.con .comp-item{color:rgba(110,231,183,.55);background:rgba(110,231,183,.04);}
+
+    /* ════ URGENCIA ════ */
+    .urgencia{background:var(--dark);border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06);padding:2.5rem 2rem;}
+    .urgencia-inner{max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:2rem;flex-wrap:wrap;}
+    .urgencia-text strong{display:block;color:#fff;font-family:'DM Serif Display',serif;font-size:1.4rem;font-weight:400;margin-bottom:.28rem;}
+    .urgencia-text span{color:rgba(255,255,255,.4);font-size:.9rem;}
+    .urgencia .btn-primary{background:var(--ac);color:#fff;}
+    .urgencia .btn-primary:hover{background:var(--ac-lt);transform:translateY(-1px);}
+
+    /* ════ CAPACITACIONES ════ */
+    #capacitaciones{background:var(--white);border-top:1px solid rgba(255,255,255,.04);}
+    .cap-inner{max-width:1120px;margin:0 auto;}
+    .cap-header{margin-bottom:3rem;}
+    .cap-top{display:grid;grid-template-columns:210px 1fr;gap:2rem;align-items:stretch;margin-bottom:2.5rem;}
+    .cap-stat-box{background:var(--dark);border-radius:var(--r);padding:2rem 1.4rem;text-align:center;display:flex;flex-direction:column;justify-content:center;}
+    .cap-big-num{display:block;font-family:'DM Serif Display',serif;font-size:3.4rem;font-weight:400;color:#fff;line-height:1;}
+    .cap-stat-label{display:block;font-size:.78rem;color:rgba(255,255,255,.32);line-height:1.5;margin:.5rem 0 .3rem;}
+    .cap-stat-src{display:block;font-size:.62rem;color:rgba(255,255,255,.18);}
+    .cap-purpose{background:var(--stone);border-radius:var(--r);padding:1.5rem 1.7rem;border:1px solid var(--border);}
+    .cap-purpose h3{margin-bottom:.5rem;}
+    .cap-purpose p{font-size:.88rem;line-height:1.7;}
+    .cap-audience{margin-top:.9rem;padding-top:.9rem;border-top:1px solid var(--border);}
+    .cap-tag{display:inline-block;background:var(--ac-bg);color:var(--ac);font-family:'DM Sans',sans-serif;font-size:.67rem;font-weight:600;padding:.18rem .68rem;border-radius:4px;margin-bottom:.45rem;}
+    .cap-audience p{font-size:.83rem;}
+    .cap-subsection{font-family:'DM Sans',sans-serif;font-size:.66rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--subtle);margin:2.5rem 0 .9rem;}
+    .cap-modules-grid{display:grid;grid-template-columns:1fr 1fr;gap:.85rem;}
+    .cap-mod{display:flex;gap:.85rem;align-items:flex-start;background:var(--stone);border-radius:var(--r);padding:1.1rem 1.3rem;border:1px solid var(--border);transition:border-color .2s;}
+    .cap-mod:hover{border-color:var(--ink);}
+    .cap-mod-num{width:26px;height:26px;border-radius:6px;background:var(--dark);color:#fff;font-family:'DM Sans',sans-serif;font-size:.74rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .cap-mod h4{font-size:.86rem;margin-bottom:.22rem;}
+    .cap-mod p{font-size:.76rem;line-height:1.55;margin:0;}
+    .cap-split{display:grid;grid-template-columns:1fr 1fr;gap:2rem;}
+    .cap-hce-list{display:flex;flex-direction:column;gap:.6rem;}
+    .cap-hce-item{display:flex;gap:.8rem;align-items:flex-start;background:var(--stone);border-radius:var(--r);padding:.95rem 1.1rem;border:1px solid var(--border);}
+    .cap-hce-icon{width:28px;height:28px;border-radius:6px;flex-shrink:0;background:var(--ac-bg);display:flex;align-items:center;justify-content:center;}
+    .cap-hce-icon svg{color:var(--ac);}
+    .cap-hce-item strong{display:block;font-size:.84rem;color:var(--ink);margin-bottom:.12rem;}
+    .cap-hce-item p{font-size:.75rem;line-height:1.55;margin:0;}
+    .cap-meto-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
+    .cap-meto-item{background:var(--stone);border-radius:var(--r);padding:.95rem;border:1px solid var(--border);}
+    .cap-meto-icon{width:26px;height:26px;border-radius:6px;background:var(--ac-bg);display:flex;align-items:center;justify-content:center;margin-bottom:.4rem;}
+    .cap-meto-icon svg{color:var(--ac);}
+    .cap-meto-item strong{display:block;font-size:.8rem;color:var(--ink);margin-bottom:.1rem;}
+    .cap-meto-item p{font-size:.72rem;line-height:1.45;margin:0;}
+    .cap-note{margin-top:.75rem;font-size:.74rem;color:var(--muted);text-align:center;padding:.5rem;background:var(--stone);border-radius:6px;border:1px solid var(--border);}
+    .cap-instructors-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+    .inst-card{background:var(--stone);border-radius:var(--r);padding:1.4rem;border:1px solid var(--border);}
+    .inst-avatar{width:42px;height:42px;border-radius:8px;background:var(--dark);display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif;font-size:.76rem;font-weight:700;color:rgba(255,255,255,.42);margin-bottom:.85rem;}
+    .inst-card h4{font-size:.9rem;margin-bottom:.18rem;}
+    .inst-role{font-size:.7rem;color:var(--ac);font-family:'DM Sans',sans-serif;font-weight:600;margin-bottom:.4rem;}
+    .inst-card > p{font-size:.78rem;line-height:1.6;}
+    .inst-creds{list-style:none;margin-top:.65rem;display:flex;flex-direction:column;gap:.28rem;}
+    .inst-creds li{display:flex;gap:.4rem;align-items:flex-start;font-size:.7rem;color:var(--muted);line-height:1.4;}
+    .inst-creds li::before{content:'';width:3px;height:3px;border-radius:50%;background:var(--ac);flex-shrink:0;margin-top:.52rem;opacity:.55;}
+    .cap-reqs{background:var(--stone);border-radius:var(--r);padding:1.5rem 1.7rem;margin-top:1.1rem;border:1px solid var(--border);}
+    .cap-reqs h4{font-size:.88rem;color:var(--ink);margin-bottom:.85rem;}
+    .cap-reqs ul{list-style:none;display:grid;grid-template-columns:1fr 1fr 1fr;gap:.42rem 2rem;}
+    .cap-reqs li{display:flex;align-items:center;gap:.42rem;font-size:.8rem;color:var(--text);}
+    .cap-reqs li::before{content:'✓';color:var(--ac);font-weight:700;font-family:'DM Sans',sans-serif;}
+
+    /* ════ A MEDIDA ════ */
+    #a-medida{background:var(--stone);}
+    .medida-inner{max-width:1120px;margin:0 auto;}
+    .medida-banner{display:flex;align-items:center;gap:1.3rem;background:var(--dark);border-radius:var(--r);padding:1.5rem 1.8rem;margin-top:2.5rem;margin-bottom:2.5rem;}
+    .medida-banner-icon{width:40px;height:40px;border-radius:8px;flex-shrink:0;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;}
+    .medida-banner-icon svg{color:rgba(255,255,255,.42);}
+    .medida-banner div{flex:1;}
+    .medida-banner strong{display:block;color:#fff;font-size:.95rem;font-family:'DM Sans',sans-serif;font-weight:600;margin-bottom:.18rem;}
+    .medida-banner span{color:rgba(255,255,255,.32);font-size:.84rem;line-height:1.5;}
+    .ejemplos-label{font-family:'DM Sans',sans-serif;font-size:.66rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--subtle);margin-bottom:1rem;}
+    .ejemplos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.95rem;}
+    .ej-card{background:var(--white);border-radius:var(--r);padding:1.3rem;border:1px solid var(--border);transition:border-color .2s;cursor:default;}
+    .ej-card:hover{border-color:var(--ink);}
+    .ej-card.cta-card{background:var(--dark);border-color:transparent;}
+    .ej-card.cta-card h4{color:#fff;}
+    .ej-card.cta-card p{color:rgba(255,255,255,.38);}
+    .ej-card.cta-card .ej-num{color:rgba(255,255,255,.18);}
+    .ej-card.cta-card a{color:rgba(255,255,255,.6)!important;}
+    .ej-num{font-family:'DM Serif Display',serif;font-size:1.25rem;font-weight:400;color:var(--ink);opacity:.12;margin-bottom:.45rem;display:block;line-height:1;}
+    .ej-card h4{font-size:.9rem;margin-bottom:.28rem;}
+    .ej-card p{font-size:.78rem;line-height:1.6;}
+
+    /* ════ DEMO ════ */
+    #demo{background:var(--dark);}
+    #demo .section-eyebrow{color:rgba(255,255,255,.28);}
+    #demo .section-eyebrow::before{background:rgba(255,255,255,.28);}
+    #demo .section-heading{color:#FFFFFF;}
+    .demo-inner{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:1fr 1.1fr;gap:4rem;align-items:center;}
+    .demo-text .section-lead{margin-bottom:2rem;color:rgba(255,255,255,.32);}
+    .demo-bullets{list-style:none;display:flex;flex-direction:column;gap:.65rem;margin-bottom:2rem;}
+    .demo-bullets li{display:flex;align-items:center;gap:.6rem;font-size:.88rem;color:rgba(255,255,255,.35);}
+    .demo-bullet-dot{width:4px;height:4px;border-radius:50%;background:var(--ac-lt);flex-shrink:0;}
+    .demo-window{background:var(--white);border-radius:var(--r);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.38);}
+    .demo-topbar{display:flex;align-items:center;gap:.45rem;padding:.58rem .88rem;background:#F4F3F1;border-bottom:1px solid var(--border);}
+    .demo-dot{width:8px;height:8px;border-radius:50%;}
+    .demo-dot.r{background:#F87171;}.demo-dot.y{background:#FCD34D;}.demo-dot.g{background:#6EE7B7;}
+    .demo-url{flex:1;margin-left:.5rem;background:var(--pale);border-radius:4px;padding:.17rem .72rem;font-size:.62rem;color:var(--muted);font-family:'DM Sans',sans-serif;}
+    .demo-body{padding:1rem;}
+    .demo-toprow{display:flex;align-items:center;justify-content:space-between;margin-bottom:.85rem;}
+    .demo-badge{font-family:'DM Sans',sans-serif;font-size:.58rem;font-weight:600;background:var(--stone);color:var(--ink);padding:.16rem .52rem;border-radius:4px;}
+    .demo-stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:.52rem;margin-bottom:.85rem;}
+    .demo-stat{background:var(--stone);border-radius:6px;padding:.62rem .52rem;text-align:center;border:1px solid var(--border);}
+    .demo-stat-num{font-family:'DM Sans',sans-serif;font-size:.98rem;font-weight:700;color:var(--ink);line-height:1;}
+    .demo-stat-lbl{font-size:.54rem;color:var(--muted);margin-top:.16rem;}
+    .demo-table{border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+    .demo-th{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;background:var(--stone);padding:.42rem .62rem;font-family:'DM Sans',sans-serif;font-size:.58rem;font-weight:600;color:var(--muted);border-bottom:1px solid var(--border);}
+    .demo-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;padding:.48rem .62rem;border-bottom:1px solid var(--pale);font-size:.64rem;color:var(--text);align-items:center;}
+    .demo-row:last-child{border-bottom:none;}
+    .demo-row:hover{background:var(--stone);}
+    .demo-pill{display:inline-block;padding:.1rem .48rem;border-radius:4px;font-family:'DM Sans',sans-serif;font-size:.56rem;font-weight:600;}
+    .demo-pill.open{background:rgba(59,130,246,.07);color:#2563EB;}
+    .demo-pill.done{background:rgba(34,197,94,.07);color:#16A34A;}
+    .demo-pill.prog{background:rgba(234,179,8,.07);color:#B45309;}
+    @keyframes demo-pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+    .demo-live-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:#22C55E;margin-right:.4rem;animation:demo-pulse 2s infinite;}
+    @media(max-width:900px){.demo-inner{grid-template-columns:1fr;}}
+
+    /* ════ NORMATIVA ════ */
+    #normativa{background:var(--stone);border-top:1px solid rgba(255,255,255,.04);}
+    .normativa-inner{max-width:1120px;margin:0 auto;text-align:center;}
+    .normativa-header{margin-bottom:2.5rem;}
+    .badges-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2.5rem;}
+    .badge-card{background:var(--white);border-radius:var(--r);padding:1.4rem 1rem;border:1px solid var(--border);text-align:center;transition:border-color .2s;cursor:default;}
+    .badge-card:hover{border-color:var(--ink);}
+    .badge-icon{width:42px;height:42px;border-radius:9px;background:var(--ac-bg);display:flex;align-items:center;justify-content:center;margin:0 auto .85rem;}
+    .badge-icon svg{color:var(--ac);}
+    .badge-card h4{font-size:.86rem;color:var(--ink);margin-bottom:.28rem;font-weight:600;}
+    .badge-card p{font-size:.72rem;line-height:1.55;}
+    .normativa-note{background:var(--white);border-radius:8px;padding:.85rem 1.3rem;border:1px solid var(--border);display:inline-flex;align-items:center;gap:.65rem;}
+    .normativa-note svg{color:var(--muted);flex-shrink:0;}
+    .normativa-note span{font-size:.8rem;color:var(--muted);text-align:left;line-height:1.5;}
+    @media(max-width:900px){.badges-grid{grid-template-columns:1fr 1fr;}}
+    @media(max-width:500px){.badges-grid{grid-template-columns:1fr;}}
+
+    /* ════ FAQ ════ */
+    #faq{background:var(--white);}
+    .faq-inner{max-width:1120px;margin:0 auto;}
+    .faq-header{text-align:center;margin-bottom:3rem;}
+    .faq-list{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:.45rem;}
+    .faq-item{background:var(--stone);border-radius:var(--r);border:1px solid var(--border);overflow:hidden;transition:border-color .2s;}
+    .faq-item.open{border-color:var(--ink);}
+    .faq-q{width:100%;text-align:left;padding:1.05rem 1.3rem;background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:500;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:1rem;transition:color .2s;}
+    .faq-q:hover{color:var(--ac);}
+    .faq-arrow{width:20px;height:20px;border-radius:50%;background:var(--white);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:transform .3s,background .2s;}
+    .faq-item.open .faq-arrow{transform:rotate(180deg);background:var(--dark);}
+    .faq-arrow svg{color:var(--muted);}
+    .faq-item.open .faq-arrow svg{color:#fff;}
+    .faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease;}
+    .faq-item.open .faq-a{max-height:220px;}
+    .faq-a p{padding:.1rem 1.3rem 1.2rem;font-size:.86rem;line-height:1.75;}
+
+    /* ════ CONTACTO ════ */
+    #contacto{background:var(--dark);}
+    #contacto .section-eyebrow{color:rgba(255,255,255,.28);}
+    #contacto .section-eyebrow::before{background:rgba(255,255,255,.28);}
+    .contacto-inner{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start;}
+    .contacto-left .section-heading{color:#FFFFFF;}
+    .contacto-left .section-lead{color:rgba(255,255,255,.32);}
+    .contact-promise{display:flex;flex-direction:column;gap:.7rem;margin-top:2rem;}
+    .promise-item{display:flex;align-items:center;gap:.65rem;}
+    .promise-icon{width:28px;height:28px;border-radius:6px;flex-shrink:0;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;}
+    .promise-icon svg{color:rgba(255,255,255,.35);}
+    .promise-item span{font-size:.84rem;color:rgba(255,255,255,.35);}
+    .contact-direct{margin-top:2rem;padding-top:2rem;border-top:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;gap:.6rem;}
+    .contact-link{display:flex;align-items:center;gap:.58rem;color:rgba(255,255,255,.32);text-decoration:none;font-size:.86rem;transition:color .2s;}
+    .contact-link:hover{color:rgba(255,255,255,.8);}
+    .contact-form{background:var(--white);border-radius:var(--r);padding:2rem;box-shadow:0 8px 40px rgba(0,0,0,.16);}
+    .form-group{margin-bottom:.95rem;text-align:left;}
+    .form-label{display:block;font-family:'DM Sans',sans-serif;font-size:.66rem;font-weight:600;color:var(--muted);margin-bottom:.32rem;letter-spacing:.04em;text-transform:uppercase;}
+    .form-input,.form-select{width:100%;padding:.78rem .92rem;border-radius:7px;background:var(--stone);border:1.5px solid var(--border);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:.9rem;outline:none;transition:border-color .2s;}
+    .form-input:focus,.form-select:focus{border-color:var(--ac);background:var(--white);box-shadow:0 0 0 3px var(--ac-gl);}
+    .form-input::placeholder{color:var(--subtle);}
+    .form-select{cursor:pointer;}
+    .form-select option{background:var(--white);color:var(--ink);}
+    .form-submit{width:100%;padding:.98rem;border-radius:8px;background:var(--dark);color:#fff;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:600;border:none;cursor:pointer;transition:background .2s;margin-top:.35rem;}
+    .form-submit:hover{background:var(--mid);}
+
+    /* ════ FOOTER ════ */
+    footer{background:#151D27;padding:4rem 2rem 2rem;border-top:1px solid rgba(255,255,255,.05);}
+    .footer-inner{max-width:1120px;margin:0 auto;}
+    .footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:3rem;margin-bottom:3rem;}
+    .footer-logo{display:flex;align-items:center;gap:.6rem;margin-bottom:.85rem;}
+    .footer-badge{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif;font-weight:700;font-size:.62rem;color:rgba(255,255,255,.42);}
+    .footer-wordmark{font-family:'DM Serif Display',serif;font-size:.97rem;color:rgba(255,255,255,.48);}
+    .footer-tagline{font-size:.78rem;color:rgba(255,255,255,.18);line-height:1.7;max-width:260px;margin-bottom:1.2rem;}
+    .footer-col-title{font-family:'DM Sans',sans-serif;font-size:.62rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.16);margin-bottom:.85rem;}
+    .footer-links{list-style:none;display:flex;flex-direction:column;gap:.45rem;}
+    .footer-links a{font-size:.8rem;color:rgba(255,255,255,.24);text-decoration:none;transition:color .2s;}
+    .footer-links a:hover{color:rgba(255,255,255,.65);}
+    .footer-contact-item{display:flex;align-items:center;gap:.52rem;margin-bottom:.52rem;}
+    .footer-contact-item svg{flex-shrink:0;opacity:.22;}
+    .footer-contact-item a,.footer-contact-item span{font-size:.8rem;color:rgba(255,255,255,.24);text-decoration:none;}
+    .footer-contact-item a:hover{color:rgba(255,255,255,.65);}
+    .footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-top:2rem;border-top:1px solid rgba(255,255,255,.05);flex-wrap:wrap;}
+    .footer-bottom p{font-size:.72rem;color:rgba(255,255,255,.15);}
+    .footer-bottom a{color:rgba(255,255,255,.2);text-decoration:none;}
+    @media(max-width:800px){.footer-grid{grid-template-columns:1fr 1fr;}.footer-brand{grid-column:1/-1;}}
+    @media(max-width:500px){.footer-grid{grid-template-columns:1fr;}}
+
+    /* ════ WHATSAPP ════ */
+    .wa-btn{position:fixed;bottom:1.8rem;right:1.8rem;z-index:999;width:48px;height:48px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 14px rgba(37,211,102,.3);text-decoration:none;transition:transform .2s;}
+    .wa-btn:hover{transform:scale(1.08);}
+    .wa-btn svg{width:25px;height:25px;fill:#fff;}
+
+    /* ════ SCROLL REVEAL ════ */
+    .reveal{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s ease;}
+    .reveal.visible{opacity:1;transform:translateY(0);}
+    .reveal-delay-1{transition-delay:.1s;}
+    .reveal-delay-2{transition-delay:.2s;}
+    .reveal-delay-3{transition-delay:.3s;}
+    .reveal-delay-4{transition-delay:.4s;}
+    .reveal-delay-5{transition-delay:.5s;}
+
+    /* ════ SCROLL ARROW ════ */
+    .nos-scroll-hint{
+      position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);
+      display:flex;flex-direction:column;align-items:center;gap:.4rem;
+      opacity:.18;z-index:2;animation:bounce-y 2.4s ease-in-out infinite;
+    }
+    .nos-scroll-hint span{font-family:'DM Sans',sans-serif;font-size:.58rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#fff;}
+    @keyframes bounce-y{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(7px);}}
+
+    /* ════ RESPONSIVE ════ */
+    @media(max-width:1000px){
+      .hero-inner{grid-template-columns:1fr;gap:3rem;}
+      .hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+      .hero-stat-card{display:none;}
+      .hero-stat-card:first-child{display:block;}
+      .hero-stat-row{grid-template-columns:1fr 1fr;}
+      .incluye-grid{grid-template-columns:repeat(3,1fr);}
+      .cap-top{grid-template-columns:1fr;}
+      .cap-split{grid-template-columns:1fr;}
+      .cap-instructors-grid{grid-template-columns:1fr 1fr;}
+      .cap-reqs ul{grid-template-columns:1fr 1fr;}
+      .contacto-inner{grid-template-columns:1fr;}
+    }
+    @media(max-width:900px){
+      .nav-links{display:none;}
+      .nav-actions{display:none;}
+      .servicios-grid{grid-template-columns:1fr;}
+      .modulos-grid{grid-template-columns:1fr 1fr;}
+      .pasos-connector{display:none;}
+      .pasos-grid{grid-template-columns:1fr;}
+      .comp-grid{grid-template-columns:1fr;}
+      .comp-col.sin{border-right:none;border-bottom:1px solid rgba(255,255,255,.06);}
+      .problema-grid{grid-template-columns:1fr;}
+      .ejemplos-grid{grid-template-columns:1fr 1fr;}
+      .cap-modules-grid{grid-template-columns:1fr;}
+    }
+    @media(max-width:600px){
+      section{padding:4.5rem 1.2rem;}
+      #navbar{top:8px;left:10px;right:10px;}
+      .modulos-grid{grid-template-columns:1fr;}
+      .incluye-grid{grid-template-columns:1fr 1fr;}
+      .inc-card.featured{transform:none;}
+      .hero-stat-row{grid-template-columns:1fr;}
+      .ejemplos-grid{grid-template-columns:1fr;}
+      .cap-instructors-grid{grid-template-columns:1fr;}
+      .cap-reqs ul{grid-template-columns:1fr;}
+      .cap-meto-grid{grid-template-columns:1fr;}
+      .medida-banner{flex-wrap:wrap;}
+      .hero-btns{flex-direction:column;}
+      .hero-btns .btn{width:100%;justify-content:center;}
+    }
+
+    /* ════ MOBILE MENU ════ */
+    .nav-toggle{display:none;background:none;border:none;cursor:pointer;padding:.4rem;align-items:center;justify-content:center;flex-direction:column;gap:3.5px;}
+    @media(max-width:900px){.nav-toggle{display:flex;}}
+    .nav-mobile{
+      position:fixed;top:68px;left:20px;right:20px;z-index:190;
+      background:rgba(255,255,255,.98);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+      border-radius:16px;border:1px solid rgba(0,0,0,.07);
+      box-shadow:0 10px 36px rgba(0,0,0,.12);
+      padding:.6rem 0;
+      transform:translateY(-10px);opacity:0;visibility:hidden;
+      transition:transform .22s cubic-bezier(.4,0,.2,1),opacity .22s ease,visibility .22s;
+    }
+    .nav-mobile.open{transform:translateY(0);opacity:1;visibility:visible;}
+    .nav-mobile-link{
+      display:block;padding:.82rem 1.5rem;
+      font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:500;
+      color:var(--muted);text-decoration:none;
+      border-bottom:1px solid var(--border);
+      transition:color .15s,background .15s;
+    }
+    .nav-mobile-link:last-of-type{border-bottom:none;}
+    .nav-mobile-link:hover{color:var(--ink);background:var(--stone);}
+    .nav-mobile-bottom{padding:.75rem 1.2rem .3rem;}
+    .nav-mobile-cta{
+      display:block;background:var(--dark);color:#fff;
+      padding:.88rem;border-radius:8px;text-align:center;
+      font-family:'DM Sans',sans-serif;font-weight:600;font-size:.9rem;
+      text-decoration:none;transition:background .2s;
+    }
+    .nav-mobile-cta:hover{background:var(--mid);}
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">
+    <div class="nav-badge">HCE</div>
+    <span class="nav-name">HCE <span>Consultoría</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#nosotros">Nosotros</a></li>
+    <li><a href="#servicios">Servicios</a></li>
+    <li><a href="#modulos">Sistema</a></li>
+    <li><a href="#capacitaciones">Capacitaciones</a></li>
+    <li><a href="#a-medida">A la medida</a></li>
+    <li><a href="#faq">Preguntas</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="nav-brochure-btn" onclick="descargarBrochure()">Descargar brochure</button>
+    <a href="#contacto" class="nav-cta-btn">Agendar llamada</a>
+  </div>
+  <button class="nav-toggle" id="navToggle" aria-label="Menú">
+    <span class="nav-toggle-bar"></span>
+    <span class="nav-toggle-bar"></span>
+    <span class="nav-toggle-bar"></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="nav-mobile" id="navMobile">
+  <a href="#nosotros" class="nav-mobile-link">Nosotros</a>
+  <a href="#servicios" class="nav-mobile-link">Servicios</a>
+  <a href="#modulos" class="nav-mobile-link">Sistema</a>
+  <a href="#capacitaciones" class="nav-mobile-link">Capacitaciones</a>
+  <a href="#a-medida" class="nav-mobile-link">A la medida</a>
+  <a href="#faq" class="nav-mobile-link">Preguntas</a>
+  <div class="nav-mobile-bottom">
+    <a href="#contacto" class="nav-mobile-cta">Agendar llamada</a>
+  </div>
+</div>
+
+<!-- HERO / QUIÉNES SOMOS -->
+<section id="nosotros">
+  <div class="nosotros-inner">
+
+    <!-- LEFT: identidad de la empresa -->
+    <div class="nos-left">
+      <div class="nos-eyebrow reveal">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Consultoría de confianza · México
+      </div>
+
+      <h1 class="nos-title reveal reveal-delay-1">
+        HCE<br><span>Consultoría</span>
+      </h1>
+
+      <p class="nos-tagline reveal reveal-delay-2">
+        Transformación digital para el municipio moderno
+      </p>
+
+      <p class="nos-desc reveal reveal-delay-3">
+        Somos un equipo de profesionales con experiencia en <strong>tecnología, capacitación y servicio público</strong>. Hemos trabajado con gobiernos federal, estatal y municipal, sector privado e instituciones internacionales para modernizar sus procesos.
+      </p>
+
+      <div class="nos-ctas reveal reveal-delay-4">
+        <a href="#servicios" class="btn btn-primary btn-lg">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          Conocer nuestros servicios
+        </a>
+        <a href="#contacto" class="btn btn-outline btn-lg">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 8.81 19.79 19.79 0 01.01 2.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
+          Agendar una llamada
+        </a>
+      </div>
+
+      <div class="nos-stats reveal reveal-delay-5">
+        <div class="nos-stat">
+          <div class="nos-stat-num">3+</div>
+          <div class="nos-stat-lbl">Áreas de expertise</div>
+        </div>
+        <div class="nos-stat">
+          <div class="nos-stat-num">Fed / Edo / Mun</div>
+          <div class="nos-stat-lbl">Niveles de gobierno</div>
+        </div>
+        <div class="nos-stat">
+          <div class="nos-stat-num">100%</div>
+          <div class="nos-stat-lbl">Hecho para México</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: tarjetas del equipo -->
+    <div class="nos-right">
+      <div class="team-card reveal">
+        <div class="team-top">
+          <div class="team-avatar-lg">H</div>
+          <div>
+            <div class="team-name">Héctor Romero Díaz</div>
+            <div class="team-role">Capacitación y Formación</div>
+          </div>
+        </div>
+        <p class="team-desc">Ingeniero Civil y Maestro en Ingeniería Educativa con reconocimiento al mérito educativo. Instructor certificado por el CONOCER. Amplia formación en mediación pedagógica, gestión de capital humano e inteligencia artificial aplicada.</p>
+        <div class="team-tags">
+          <span class="team-tag">Capacitación</span>
+          <span class="team-tag">CONOCER</span>
+          <span class="team-tag">Habilidades blandas</span>
+          <span class="team-tag">Sector público</span>
+        </div>
+      </div>
+      <div class="team-card reveal reveal-delay-2">
+        <div class="team-top">
+          <div class="team-avatar-lg">C</div>
+          <div>
+            <div class="team-name">Cirenio Alarcón Pino</div>
+            <div class="team-role">Consultoría y Gestión</div>
+          </div>
+        </div>
+        <p class="team-desc">Licenciado en Sistemas Computacionales Administrativos por la Universidad Veracruzana. Experiencia en servicio público federal, estatal y municipal. Formación en ética, valores democráticos y liderazgo.</p>
+        <div class="team-tags">
+          <span class="team-tag">Administración pública</span>
+          <span class="team-tag">Sistemas</span>
+          <span class="team-tag">Consultoría</span>
+        </div>
+      </div>
+      <div class="team-card reveal reveal-delay-3">
+        <div class="team-top">
+          <div class="team-avatar-lg">E</div>
+          <div>
+            <div class="team-name">Eder Mogollón Mondragón</div>
+            <div class="team-role">Desarrollo de Sistemas</div>
+          </div>
+        </div>
+        <p class="team-desc">Ingeniero en Sistemas Computacionales. Especialista en análisis, diseño y desarrollo de sistemas informáticos, bases de datos, desarrollo web y transformación digital de procesos institucionales.</p>
+        <div class="team-tags">
+          <span class="team-tag">Desarrollo web</span>
+          <span class="team-tag">Bases de datos</span>
+          <span class="team-tag">Transformación digital</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTOR STRIP: full width below both columns -->
+    <div class="sector-strip" style="grid-column:1/-1;">
+      <div class="sector-item">
+        <div class="sector-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+        <span class="sector-label">Gobierno Municipal</span>
+      </div>
+      <div class="sector-item">
+        <div class="sector-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg></div>
+        <span class="sector-label">Sector Privado</span>
+      </div>
+      <div class="sector-item">
+        <div class="sector-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg></div>
+        <span class="sector-label">Ámbito Internacional</span>
+      </div>
+      <div class="sector-item">
+        <div class="sector-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
+        <span class="sector-label">Instituciones Educativas</span>
+      </div>
+    </div>
+  </div>
+  <!-- Scroll hint -->
+  <div class="nos-scroll-hint" aria-hidden="true">
+    <span>Ver más</span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+</section>
+
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-kicker">HCE Consultoría · Sistemas para ayuntamientos</div>
+      <h1 class="hero-title">
+        ¿Cuántas solicitudes<br/>ciudadanas quedaron<br/>sin respuesta<br/><em>el mes pasado?</em>
+      </h1>
+      <p class="hero-subtitle">
+        Desarrollamos el sistema que centraliza solicitudes, padrón de beneficiarios y reportes del municipio — y capacitamos a tu equipo para que lo use desde el primer día.
+      </p>
+      <div class="hero-btns">
+        <a href="#contacto" class="btn btn-primary btn-lg">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.22 1.17 2 2 0 012.22 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.09a16 16 0 006 6l.86-.86a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+          Agendar llamada · 235 103 7011
+        </a>
+        <a href="#servicios" class="btn btn-ghost">Ver servicios</a>
+      </div>
+      <div class="hero-trust">
+        <div class="trust-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>100% en la nube</span>
+        </div>
+        <div class="trust-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Arranque en días, no meses</span>
+        </div>
+        <div class="trust-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+          <span>Capacitación incluida</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat-card accent">
+        <div class="hero-stat-num">100%</div>
+        <div class="hero-stat-label">En la nube — sin instalaciones, desde cualquier dispositivo</div>
+      </div>
+      <div class="hero-stat-row">
+        <div class="hero-stat-sm">
+          <div class="hero-stat-sm-num">4</div>
+          <div class="hero-stat-sm-label">Módulos de capacitación incluidos</div>
+        </div>
+        <div class="hero-stat-sm">
+          <div class="hero-stat-sm-num">20'</div>
+          <div class="hero-stat-sm-label">Demo gratuita sin compromiso</div>
+        </div>
+      </div>
+      <div class="hero-stat-card">
+        <div class="hero-stat-num">6</div>
+        <div class="hero-stat-label">Módulos del sistema: solicitudes, padrón, reportes, portal ciudadano y más</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEMA -->
+<section id="problema">
+  <div class="problema-inner wrap">
+    <div class="problema-header">
+      <span class="section-eyebrow">El problema</span>
+      <h2 class="section-heading">Lo que pasa todos los días<br/>en la mayoría de municipios</h2>
+      <p class="section-lead">No es falta de voluntad. Es falta de herramientas.</p>
+    </div>
+    <div class="problema-grid">
+      <ul class="pain-list">
+        <li class="pain-item reveal">
+          <div class="pain-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+          <span class="pain-text">Un ciudadano reporta un bache. Nadie sabe después si alguien lo atendió.</span>
+        </li>
+        <li class="pain-item reveal reveal-delay-1">
+          <div class="pain-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+          <span class="pain-text">El presidente llama a sus directores para saber cómo va la administración.</span>
+        </li>
+        <li class="pain-item reveal reveal-delay-2">
+          <div class="pain-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+          <span class="pain-text">Los reportes se arman a mano al final del mes — y llevan días.</span>
+        </li>
+        <li class="pain-item reveal reveal-delay-3">
+          <div class="pain-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+          <span class="pain-text">Llega una auditoría y buscar la información toma semanas.</span>
+        </li>
+        <li class="pain-item reveal reveal-delay-4">
+          <div class="pain-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+          <span class="pain-text">Termina la administración y la información se va con quien se va.</span>
+        </li>
+        <li class="pain-item reveal reveal-delay-5">
+          <div class="pain-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+          <span class="pain-text">El ciudadano tiene que ir al ayuntamiento solo para preguntar qué pasó con su solicitud.</span>
+        </li>
+      </ul>
+      <div class="problema-stats reveal">
+        <div class="pstat-header">Sin sistema — costos ocultos</div>
+        <div class="pstat-row"><span class="pstat-label">Solicitudes sin respuesta documentada</span><span class="pstat-val bad">La mayoría</span></div>
+        <div class="pstat-row"><span class="pstat-label">Tiempo en armar un informe manual</span><span class="pstat-val bad">Días</span></div>
+        <div class="pstat-row"><span class="pstat-label">Acceso remoto a la información</span><span class="pstat-val bad">Imposible</span></div>
+        <div class="pstat-row"><span class="pstat-label">Presidentes capacitados en 2024</span><span class="pstat-val bad">Solo 37%</span></div>
+        <div class="pstat-row"><span class="pstat-label">Con HCE — informe al cabildo</span><span class="pstat-val">Minutos</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICIOS -->
+<section id="servicios">
+  <div class="servicios-inner">
+    <div class="servicios-header">
+      <span class="section-eyebrow">Servicios</span>
+      <h2 class="section-heading">Dos servicios, una sola solución</h2>
+      <p class="section-lead">HCE Consultoría le da a tu ayuntamiento las herramientas <em>y</em> el conocimiento para usarlas bien desde el primer día.</p>
+    </div>
+    <div class="servicios-grid">
+      <div class="serv-card dark reveal">
+        <div class="serv-num dark-num">SGM</div>
+        <h3 style="color:#fff;">Sistema de Gestión Municipal</h3>
+        <p>Plataforma web completa para administrar todas las áreas del ayuntamiento desde un solo lugar. Accesible desde cualquier dispositivo, sin instalaciones.</p>
+        <ul class="serv-features">
+          <li><span class="serv-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>Control de solicitudes ciudadanas</li>
+          <li><span class="serv-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>Padrón de beneficiarios y servicios</li>
+          <li><span class="serv-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>Reportes e informes automáticos</li>
+          <li><span class="serv-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>Seguridad y respaldo de información</li>
+          <li><span class="serv-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>Acceso desde celular, tablet o PC</li>
+          <li><span class="serv-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>Portal ciudadano en línea</li>
+        </ul>
+        <span class="serv-tag">Sistema web · Sin instalación</span>
+      </div>
+      <div class="serv-card reveal reveal-delay-2">
+        <div class="serv-num light">CAP</div>
+        <h3>Capacitación para Servidores Públicos</h3>
+        <p>Plan estructurado 2026–2029 para que cada servidor público municipal domine el sistema y sus funciones administrativas con seguridad y eficiencia.</p>
+        <ul class="serv-features">
+          <li><span class="serv-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>Plan modular de 4 módulos</li>
+          <li><span class="serv-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>Instructores certificados y experimentados</li>
+          <li><span class="serv-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>Metodología práctica y dinámica</li>
+          <li><span class="serv-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>Materiales y constancias incluidos</li>
+          <li><span class="serv-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>Adaptado a cada área del ayuntamiento</li>
+          <li><span class="serv-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>Seguimiento y evaluación continua</li>
+        </ul>
+        <span class="serv-tag">Plan 2026–2029</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LO QUE INCLUYE -->
+<section id="incluye">
+  <div class="incluye-inner">
+    <div class="incluye-header">
+      <span class="section-eyebrow">Todo incluido</span>
+      <h2 class="section-heading">Lo que viene con el sistema</h2>
+    </div>
+    <div class="incluye-grid">
+      <div class="inc-card reveal">
+        <div class="inc-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+        <h4>Sistema web</h4>
+        <p>Acceso desde cualquier navegador, sin instalar nada</p>
+      </div>
+      <div class="inc-card reveal reveal-delay-1">
+        <div class="inc-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
+        <h4>Capacitación</h4>
+        <p>Plan modular para todo el equipo del ayuntamiento</p>
+      </div>
+      <div class="inc-card featured reveal reveal-delay-2">
+        <div class="inc-badge">INCLUIDO</div>
+        <div class="inc-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+        <h4>Soporte técnico</h4>
+        <p>Atención y acompañamiento continuo post-arranque</p>
+      </div>
+      <div class="inc-card reveal reveal-delay-3">
+        <div class="inc-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></div>
+        <h4>Constancias</h4>
+        <p>Certificado oficial para cada servidor capacitado</p>
+      </div>
+      <div class="inc-card reveal reveal-delay-4">
+        <div class="inc-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <h4>Respaldo</h4>
+        <p>Información segura con copias automáticas en la nube</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MÓDULOS -->
+<section id="modulos">
+  <div class="modulos-inner wrap">
+    <div class="modulos-header">
+      <span class="section-eyebrow">El sistema</span>
+      <h2 class="section-heading">Un sistema enfocado en<br/>la atención al ciudadano</h2>
+      <p class="section-lead">Cada módulo está diseñado para organizar, dar seguimiento y reportar las solicitudes y servicios del ayuntamiento.</p>
+    </div>
+    <div class="modulos-grid">
+      <div class="mod-card reveal"><div class="mod-num">01</div><h4>Padrón de Beneficiarios</h4><p>Registro, consulta y seguimiento de beneficiarios de programas sociales municipales.</p></div>
+      <div class="mod-card reveal reveal-delay-1"><div class="mod-num">02</div><h4>Servicios Administrativos</h4><p>Gestión de trámites, oficios, actas y documentos internos del ayuntamiento.</p></div>
+      <div class="mod-card reveal reveal-delay-2"><div class="mod-num">03</div><h4>Reportes e Informes Automáticos</h4><p>Genera informes para cabildo, auditoría o ciudadanos con un clic, sin hojas de cálculo.</p></div>
+      <div class="mod-card reveal reveal-delay-3"><div class="mod-num">04</div><h4>Control de Solicitudes Ciudadanas</h4><p>Recibe, asigna y da seguimiento a las solicitudes de los ciudadanos de manera organizada.</p></div>
+      <div class="mod-card reveal reveal-delay-4"><div class="mod-num">05</div><h4>Seguridad y Accesos</h4><p>Roles y permisos por área. Cada servidor público ve solo lo que corresponde a su función.</p></div>
+      <div class="mod-card reveal reveal-delay-5"><div class="mod-num">06</div><h4>Portal Ciudadano</h4><p>Los ciudadanos pueden consultar el estado de sus trámites sin necesidad de acudir al ayuntamiento.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CÓMO FUNCIONA -->
+<section id="como-funciona">
+  <div class="pasos-inner">
+    <div class="pasos-header">
+      <span class="section-eyebrow">Proceso</span>
+      <h2 class="section-heading">Así arranca tu ayuntamiento<br/>con HCE Consultoría</h2>
+      <p class="section-lead" style="margin:0 auto;">Sin instalaciones complicadas, sin meses de espera.</p>
+    </div>
+    <div class="pasos-wrapper">
+      <div class="pasos-connector"></div>
+      <div class="pasos-grid">
+        <div class="paso reveal">
+          <div class="paso-circle">1</div>
+          <h4>Reunión de diagnóstico</h4>
+          <p>En 20 minutos identificamos las necesidades específicas de tu ayuntamiento y te mostramos el sistema en vivo.</p>
+        </div>
+        <div class="paso reveal reveal-delay-2">
+          <div class="paso-circle">2</div>
+          <h4>Configuración y arranque</h4>
+          <p>Configuramos el sistema con los datos de tu municipio. Acceso inmediato desde cualquier dispositivo con internet.</p>
+        </div>
+        <div class="paso reveal reveal-delay-4">
+          <div class="paso-circle">3</div>
+          <h4>Capacitación de tu equipo</h4>
+          <p>Nuestros instructores capacitan a cada área según el plan modular. Tu equipo opera con confianza desde el primer día.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARATIVO -->
+<section id="comparativo">
+  <div class="comp-inner wrap">
+    <div class="comp-quote">
+      <p>"El trabajo tiene que hacerse de todas formas.<br/>La diferencia es cuánto tiempo toma — y cuánto se pierde en el camino."</p>
+    </div>
+    <div class="comp-grid">
+      <div class="comp-col sin">
+        <div class="comp-col-label"><span class="comp-dot"></span>Sin el sistema</div>
+        <div class="comp-items">
+          <div class="comp-item">Reportes que consumen horas cada semana</div>
+          <div class="comp-item">Solicitudes sin respuesta ni seguimiento</div>
+          <div class="comp-item">El ciudadano tiene que ir en persona a preguntar</div>
+          <div class="comp-item">Auditorías complicadas por falta de registros</div>
+          <div class="comp-item">Al cambio de gobierno, todo empieza de cero</div>
+        </div>
+      </div>
+      <div class="comp-col con">
+        <div class="comp-col-label"><span class="comp-dot"></span>Con HCE Consultoría</div>
+        <div class="comp-items">
+          <div class="comp-item">Reportes en segundos, desde cualquier dispositivo</div>
+          <div class="comp-item">Cada solicitud registrada, asignada y cerrada</div>
+          <div class="comp-item">El ciudadano consulta en línea el estado de su trámite</div>
+          <div class="comp-item">Toda la información disponible al instante</div>
+          <div class="comp-item">Entrega-recepción ordenada y documentada</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- URGENCIA -->
+<div class="urgencia">
+  <div class="urgencia-inner">
+    <div class="urgencia-text">
+      <strong>¿Tu municipio todavía gestiona solicitudes en papel?</strong>
+      <span>Cada día sin sistema es información perdida, ciudadanos sin respuesta y tiempo que no regresa.</span>
+    </div>
+    <a href="https://wa.me/522351037011?text=Hola%2C%20me%20interesa%20conocer%20el%20sistema%20de%20HCE%20Consultor%C3%ADa" target="_blank" class="btn btn-primary">Hay una forma mejor →</a>
+  </div>
+</div>
+
+<!-- CAPACITACIONES -->
+<section id="capacitaciones">
+  <div class="cap-inner wrap">
+    <div class="cap-header">
+      <span class="section-eyebrow">Capacitaciones</span>
+      <h2 class="section-heading">Un equipo capacitado protege<br/>al presidente y sirve mejor</h2>
+      <p class="section-lead">HCE no solo instala el sistema — capacita a cada área del ayuntamiento para que lo use con confianza desde el primer día.</p>
+    </div>
+
+    <div class="cap-top">
+      <div class="cap-stat-box reveal">
+        <span class="cap-big-num">37%</span>
+        <span class="cap-stat-label">de los presidentes municipales participó en alguna capacitación durante 2024</span>
+        <span class="cap-stat-src">Fuente: Jornadas de orientación federal 2024</span>
+      </div>
+      <div class="cap-purpose reveal reveal-delay-2">
+        <h3>Propósito del plan</h3>
+        <p>Desarrollar en el personal municipal una cultura de trabajo basada en <strong>valores, ética y calidad en el servicio público</strong>, asegurando el cumplimiento de la normatividad y el uso responsable de los recursos.</p>
+        <div class="cap-audience">
+          <span class="cap-tag">A quién va dirigido</span>
+          <p>Servidores públicos con funciones operativas, administrativas y mandos medios — desde la ventanilla de atención ciudadana hasta las jefaturas de área.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cap-subsection">Los 4 módulos del plan · 2026–2029</div>
+    <div class="cap-modules-grid">
+      <div class="cap-mod reveal">
+        <div class="cap-mod-num">1</div>
+        <div><h4>Introducción al Servicio Público Municipal</h4><p>Reconocer al ayuntamiento como la institución más cercana al ciudadano y comprender la responsabilidad social del servidor público.</p></div>
+      </div>
+      <div class="cap-mod reveal reveal-delay-2">
+        <div class="cap-mod-num">2</div>
+        <div><h4>Cultura Organizacional en el Servicio Público</h4><p>Crear un entorno de trabajo basado en valores compartidos que orienten el comportamiento hacia un servicio eficiente y ético.</p></div>
+      </div>
+      <div class="cap-mod reveal reveal-delay-1">
+        <div class="cap-mod-num">3</div>
+        <div><h4>Ética, Valores y Conducta</h4><p>Reconocer las responsabilidades administrativas del servidor público y prevenir faltas que puedan comprometer al ayuntamiento.</p></div>
+      </div>
+      <div class="cap-mod reveal reveal-delay-3">
+        <div class="cap-mod-num">4</div>
+        <div><h4>Comunicación y Atención al Público</h4><p>Garantizar una comunicación clara y respetuosa entre el ayuntamiento y el ciudadano, fortaleciendo la confianza y la imagen institucional.</p></div>
+      </div>
+    </div>
+
+    <div class="cap-split" style="margin-top:0;">
+      <div>
+        <div class="cap-subsection">Capacitaciones que ofrece HCE</div>
+        <div class="cap-hce-list">
+          <div class="cap-hce-item">
+            <div class="cap-hce-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+            <div><strong>Capacitación en el sistema</strong><p>Cada persona aprende exactamente la parte del sistema que le corresponde. Sin tecnicismos, con práctica real desde el primer día.</p></div>
+          </div>
+          <div class="cap-hce-item">
+            <div class="cap-hce-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+            <div><strong>Transparencia y rendición de cuentas</strong><p>Cómo generar informes y documentar correctamente el ejercicio del gasto público.</p></div>
+          </div>
+          <div class="cap-hce-item">
+            <div class="cap-hce-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg></div>
+            <div><strong>Gestión documental</strong><p>Cómo organizar y resguardar documentos para que nunca se pierda información al cambio de administración.</p></div>
+          </div>
+          <div class="cap-hce-item">
+            <div class="cap-hce-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+            <div><strong>Atención ciudadana</strong><p>Cómo recibir, registrar y dar seguimiento a solicitudes usando el sistema. Ningún reporte sin respuesta.</p></div>
+          </div>
+          <div class="cap-hce-item">
+            <div class="cap-hce-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+            <div><strong>Seguridad digital básica</strong><p>Contraseñas seguras, correo institucional y cómo evitar fraudes digitales en el ayuntamiento.</p></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="cap-subsection">Metodología</div>
+        <div class="cap-meto-grid">
+          <div class="cap-meto-item">
+            <div class="cap-meto-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+            <strong>Presencial o en línea</strong><p>Se adapta a la disponibilidad del ayuntamiento.</p>
+          </div>
+          <div class="cap-meto-item">
+            <div class="cap-meto-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+            <strong>Horarios flexibles</strong><p>Sin interrumpir las actividades diarias del ayuntamiento.</p>
+          </div>
+          <div class="cap-meto-item">
+            <div class="cap-meto-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+            <strong>Constancias oficiales</strong><p>Cada participante recibe constancia al completar el módulo.</p>
+          </div>
+          <div class="cap-meto-item">
+            <div class="cap-meto-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
+            <strong>Grupos pequeños</strong><p>Para que todos puedan participar y practicar sin presión.</p>
+          </div>
+          <div class="cap-meto-item">
+            <div class="cap-meto-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div>
+            <strong>Casos prácticos reales</strong><p>Ejemplos del propio municipio, aplicables desde el primer día.</p>
+          </div>
+          <div class="cap-meto-item">
+            <div class="cap-meto-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+            <strong>Material de apoyo</strong><p>Guías, formatos y manuales para consultar después.</p>
+          </div>
+        </div>
+        <div class="cap-note">No se requiere experiencia previa. Diseñado para cualquier nivel educativo.</div>
+      </div>
+    </div>
+
+    <div class="cap-subsection" style="margin-top:2.5rem;">Nuestros instructores</div>
+    <div class="cap-instructors-grid">
+      <div class="inst-card reveal">
+        <div class="inst-avatar">HR</div>
+        <h4>Héctor Romero Díaz</h4>
+        <div class="inst-role">Instructor Principal · HCE Consultoría</div>
+        <p>Ingeniero Civil · Maestro en Ingeniería Educativa · Certificado CONOCER en diseño e implementación de cursos.</p>
+        <ul class="inst-creds">
+          <li>Diplomado Internacional en Mediación Pedagógica</li>
+          <li>Diplomado en Gestión de Capital Humano</li>
+          <li>Diplomado en Programación Neurolingüística</li>
+          <li>Diplomado en Inteligencia Artificial y Neuropsicología</li>
+          <li>Seminario Internacional en Derechos Humanos y Justicia</li>
+          <li>Experiencia en servicio público federal, estatal y municipal</li>
+        </ul>
+      </div>
+      <div class="inst-card reveal reveal-delay-2">
+        <div class="inst-avatar">CA</div>
+        <h4>Cirenio Alarcón Pino</h4>
+        <div class="inst-role">Instructor de Sistemas y Tecnología · HCE Consultoría</div>
+        <p>Lic. en Sistemas Computacionales Administrativos · Universidad Veracruzana · Amplia experiencia en servicio público municipal.</p>
+        <ul class="inst-creds">
+          <li>Ética y Valores Democráticos en la Administración Pública</li>
+          <li>Seminario de Gerencia y Dirección</li>
+          <li>Congreso Estatal de Calidad</li>
+          <li>Curso de Desarrollo Humano Integral</li>
+          <li>Conferencia de Liderazgo</li>
+          <li>Experiencia en servicio público federal, estatal y municipal</li>
+        </ul>
+      </div>
+      <div class="inst-card reveal reveal-delay-4">
+        <div class="inst-avatar">EM</div>
+        <h4>Eder Mogollón Mondragón</h4>
+        <div class="inst-role">Programador · HCE Consultoría</div>
+        <p>Responsable del desarrollo, implementación y mantenimiento del Sistema de Gestión Municipal. Garantiza que la plataforma funcione correctamente en cada municipio.</p>
+        <ul class="inst-creds">
+          <li>Desarrollo del Sistema de Gestión Municipal</li>
+          <li>Implementación y configuración por municipio</li>
+          <li>Soporte técnico y mantenimiento continuo</li>
+          <li>Actualizaciones y mejoras de la plataforma</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="cap-reqs">
+      <h4>Requerimientos para la capacitación</h4>
+      <ul>
+        <li>Enlace municipal para coordinación y logística</li>
+        <li>Definir fecha y número de participantes</li>
+        <li>Espacio adecuado (salón, aula o auditorio)</li>
+        <li>Materiales de apoyo y didácticos</li>
+        <li>Coffee break para los participantes</li>
+        <li>Mobiliario y equipo de audio si se requiere</li>
+      </ul>
+      <div style="margin-top:1.4rem;text-align:center;">
+        <a href="#contacto" class="btn btn-primary">Agendar capacitación →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- A MEDIDA -->
+<section id="a-medida">
+  <div class="medida-inner">
+    <span class="section-eyebrow">Desarrollo a la medida</span>
+    <h2 class="section-heading">¿Necesitas algo diferente?<br/>Lo construimos para ti</h2>
+    <p class="section-lead">Además del sistema de gestión de solicitudes, HCE Consultoría puede desarrollar cualquier sistema que tu municipio requiera — adaptado a tu operación, tu equipo y tu presupuesto.</p>
+
+    <div class="medida-banner">
+      <div class="medida-banner-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14M12 2v2m0 16v2M2 12h2m16 0h2"/></svg>
+      </div>
+      <div>
+        <strong>Desarrollo de sistemas municipales a la medida</strong>
+        <span>Cuéntanos qué necesitas y lo desarrollamos. Desde módulos sencillos hasta plataformas completas.</span>
+      </div>
+      <a href="#contacto" class="btn btn-primary" style="flex-shrink:0;">Platica con nosotros</a>
+    </div>
+
+    <div class="ejemplos-label">Ejemplos de sistemas que podemos desarrollar</div>
+    <div class="ejemplos-grid">
+      <div class="ej-card reveal"><div class="ej-num">01</div><h4>Tesorería y Finanzas</h4><p>Registro de ingresos, egresos, presupuesto y cuentas por pagar. Reportes financieros automáticos para el cabildo y auditorías.</p></div>
+      <div class="ej-card reveal reveal-delay-1"><div class="ej-num">02</div><h4>Catastro Municipal</h4><p>Padrón de predios, propietarios, avalúos y adeudos. Consulta y actualización ágil para el área de catastro.</p></div>
+      <div class="ej-card reveal reveal-delay-2"><div class="ej-num">03</div><h4>Tránsito y Movilidad</h4><p>Control de infracciones, licencias, permisos de circulación y registro vehicular del municipio.</p></div>
+      <div class="ej-card reveal"><div class="ej-num">04</div><h4>Nómina y Recursos Humanos</h4><p>Alta de empleados, cálculo de nómina, vacaciones, incidencias y expedientes digitales del personal municipal.</p></div>
+      <div class="ej-card reveal reveal-delay-1"><div class="ej-num">05</div><h4>Licencias y Permisos</h4><p>Gestión de licencias de construcción, uso de suelo, giros comerciales y permisos municipales.</p></div>
+      <div class="ej-card reveal reveal-delay-2"><div class="ej-num">06</div><h4>Servicios Públicos</h4><p>Control de alumbrado, limpia, parques y jardines. Registro de reportes y seguimiento de mantenimiento.</p></div>
+      <div class="ej-card reveal"><div class="ej-num">07</div><h4>Inventario y Almacén</h4><p>Control de bienes municipales, activos fijos, resguardos y movimientos de almacén en tiempo real.</p></div>
+      <div class="ej-card reveal reveal-delay-1"><div class="ej-num">08</div><h4>Becas y Programas Educativos</h4><p>Registro de solicitantes, asignación de becas municipales, seguimiento académico y control de apoyos entregados.</p></div>
+      <div class="ej-card reveal reveal-delay-2"><div class="ej-num">09</div><h4>Mantenimiento de Infraestructura</h4><p>Reportes de daños en calles, alumbrado y espacios públicos. Asignación de brigadas y seguimiento de reparaciones.</p></div>
+      <div class="ej-card reveal"><div class="ej-num">10</div><h4>Agenda y Espacios Municipales</h4><p>Reserva y control de auditorios, canchas, plazas y eventos del municipio. Evita conflictos de horarios y registro de usos.</p></div>
+      <div class="ej-card reveal reveal-delay-1"><div class="ej-num">11</div><h4>Archivo Digital Municipal</h4><p>Digitalización y gestión de documentos, oficios, actas de cabildo y expedientes históricos del ayuntamiento.</p></div>
+      <div class="ej-card cta-card reveal reveal-delay-2">
+        <div class="ej-num">→</div>
+        <h4>¿Tienes otra necesidad?</h4>
+        <p>Si tu municipio requiere un sistema que no está en esta lista, platícanos. Si se puede digitalizar, lo desarrollamos.</p>
+        <a href="#contacto" style="display:inline-block;margin-top:.9rem;color:var(--copper);font-size:.84rem;font-weight:600;text-decoration:none;font-family:'Lexend',sans-serif;">Contactar →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- DEMO ANIMADO -->
+<section id="demo">
+  <div class="demo-inner wrap">
+    <div class="demo-text reveal">
+      <span class="section-eyebrow">El sistema en acción</span>
+      <h2 class="section-heading">Así se ve el sistema por dentro</h2>
+      <p class="section-lead">Panel de control en tiempo real — solicitudes, padrón y reportes desde cualquier dispositivo.</p>
+      <ul class="demo-bullets">
+        <li><span class="demo-bullet-dot"></span>Todas las solicitudes ciudadanas en un solo lugar</li>
+        <li><span class="demo-bullet-dot"></span>Estado en tiempo real: abierta, en proceso, cerrada</li>
+        <li><span class="demo-bullet-dot"></span>Padrón de beneficiarios con historial completo</li>
+        <li><span class="demo-bullet-dot"></span>Reportes automáticos al cabildo con un clic</li>
+        <li><span class="demo-bullet-dot"></span>Acceso por roles: cada área ve solo lo suyo</li>
+      </ul>
+      <a href="#contacto" class="btn btn-primary">Ver demo en vivo →</a>
+    </div>
+    <div class="demo-window reveal reveal-delay-2">
+      <div class="demo-topbar">
+        <span class="demo-dot r"></span><span class="demo-dot y"></span><span class="demo-dot g"></span>
+        <div class="demo-url"><span class="demo-live-dot"></span>sgm.hce.com.mx/solicitudes</div>
+      </div>
+      <div class="demo-body">
+        <div class="demo-toprow">
+          <span style="font-family:'Lexend',sans-serif;font-size:.78rem;font-weight:700;color:#1A1A1A;">Control de Solicitudes</span>
+          <span class="demo-badge">Municipio de Ejemplo · 2026</span>
+        </div>
+        <div class="demo-stats-row">
+          <div class="demo-stat"><div class="demo-stat-num">142</div><div class="demo-stat-lbl">Total</div></div>
+          <div class="demo-stat"><div class="demo-stat-num" style="color:#2563EB;">38</div><div class="demo-stat-lbl">Abiertas</div></div>
+          <div class="demo-stat"><div class="demo-stat-num" style="color:#B45309;">21</div><div class="demo-stat-lbl">En proceso</div></div>
+          <div class="demo-stat"><div class="demo-stat-num" style="color:#16A34A;">83</div><div class="demo-stat-lbl">Cerradas</div></div>
+        </div>
+        <div class="demo-table">
+          <div class="demo-th"><span>Solicitud</span><span>Área</span><span>Fecha</span><span>Estado</span></div>
+          <div class="demo-row"><span>Bache en Av. Juárez #42</span><span>Obras</span><span>12/jun</span><span><span class="demo-pill prog">En proceso</span></span></div>
+          <div class="demo-row"><span>Apoyo despensa adulto mayor</span><span>DIF</span><span>11/jun</span><span><span class="demo-pill done">Cerrada</span></span></div>
+          <div class="demo-row"><span>Alumbrado col. Centro</span><span>Servicios</span><span>11/jun</span><span><span class="demo-pill open">Abierta</span></span></div>
+          <div class="demo-row"><span>Constancia de residencia</span><span>Secretaría</span><span>10/jun</span><span><span class="demo-pill done">Cerrada</span></span></div>
+          <div class="demo-row"><span>Poda de árbol peligroso</span><span>Ecología</span><span>10/jun</span><span><span class="demo-pill open">Abierta</span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NORMATIVA / BADGES -->
+<section id="normativa">
+  <div class="normativa-inner wrap">
+    <div class="normativa-header">
+      <span class="section-eyebrow">Respaldo y cumplimiento</span>
+      <h2 class="section-heading">Compatible con la normativa<br/>municipal mexicana</h2>
+      <p class="section-lead" style="margin:0 auto;">El sistema y las capacitaciones están diseñados conforme a los marcos legales y normativos que rigen a los ayuntamientos en México.</p>
+    </div>
+    <div class="badges-grid">
+      <div class="badge-card reveal">
+        <div class="badge-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <h4>Ley de Transparencia</h4>
+        <p>Reportes y registros alineados a la Ley General de Transparencia y Acceso a la Información Pública</p>
+      </div>
+      <div class="badge-card reveal reveal-delay-1">
+        <div class="badge-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+        <h4>Archivo municipal</h4>
+        <p>Gestión documental conforme a la Ley General de Archivos y normativas de conservación de documentos oficiales</p>
+      </div>
+      <div class="badge-card reveal reveal-delay-2">
+        <div class="badge-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
+        <h4>Certificación CONOCER</h4>
+        <p>Instructores certificados bajo estándares del CONOCER — Consejo Nacional de Normalización y Certificación</p>
+      </div>
+      <div class="badge-card reveal reveal-delay-3">
+        <div class="badge-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+        <h4>Protección de datos</h4>
+        <p>Manejo de información conforme a la Ley Federal de Protección de Datos Personales en Posesión de Sujetos Obligados</p>
+      </div>
+    </div>
+    <div class="normativa-note reveal">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span>El sistema es adaptable a la normativa específica de cada estado. Consultamos contigo los requerimientos locales antes del arranque.</span>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="faq-inner">
+    <div class="faq-header">
+      <span class="section-eyebrow">Preguntas frecuentes</span>
+      <h2 class="section-heading">Preguntas que nos hacen<br/>los presidentes municipales</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q">¿Necesitamos instalar algo en las computadoras del ayuntamiento?<span class="faq-arrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+        <div class="faq-a"><p>No. El sistema es 100% en la nube. Solo necesitas un navegador actualizado (Chrome, Firefox, Edge) y conexión a internet. Nada que instalar, nada que actualizar manualmente.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">¿Qué pasa si el ayuntamiento no tiene buena conexión a internet?<span class="faq-arrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+        <div class="faq-a"><p>El sistema está optimizado para funcionar con conexiones básicas. No requiere internet de alta velocidad. Con una conexión estándar de cualquier proveedor local es suficiente para operar sin problemas.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">¿Cuánto tiempo toma la capacitación del personal?<span class="faq-arrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+        <div class="faq-a"><p>El plan modular está diseñado para adaptarse al ritmo del ayuntamiento. Los 4 módulos se pueden cubrir en sesiones cortas que no interrumpen la operación diaria. El personal empieza a operar el sistema desde las primeras sesiones.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">¿La información del municipio está segura en la nube?<span class="faq-arrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+        <div class="faq-a"><p>Sí. El sistema cuenta con respaldos automáticos, encriptación de datos y accesos controlados por roles. Cada servidor público solo puede ver la información que corresponde a su área. En caso de fallo, los datos se recuperan de forma inmediata.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">¿Pueden los ciudadanos hacer trámites por internet?<span class="faq-arrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+        <div class="faq-a"><p>El portal ciudadano permite consultar el estado de los trámites en línea, lo que reduce significativamente las visitas al ayuntamiento. Los trámites formales continúan siendo presenciales conforme a la normativa municipal.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">¿Qué pasa si cambia la administración municipal?<span class="faq-arrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+        <div class="faq-a"><p>El sistema facilita la transición. Toda la información queda registrada y organizada, lo que hace que la entrega-recepción sea ordenada y transparente. El nuevo personal se capacita con el mismo plan modular.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTO -->
+<section id="contacto">
+  <div class="contacto-inner wrap">
+    <div class="contacto-left">
+      <span class="section-eyebrow">Contacto</span>
+      <h2 class="section-heading">Hablemos.<br/>Sin compromiso.</h2>
+      <p class="section-lead">En 20 minutos te mostramos el sistema, respondemos tus dudas y evaluamos si es lo que tu municipio necesita.</p>
+      <div class="contact-promise">
+        <div class="promise-item">
+          <div class="promise-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <span>Reunión de diagnóstico gratuita — 20 minutos</span>
+        </div>
+        <div class="promise-item">
+          <div class="promise-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <span>Demo en vivo del sistema de gestión</span>
+        </div>
+        <div class="promise-item">
+          <div class="promise-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <span>Sin presión — solo información</span>
+        </div>
+      </div>
+      <div class="contact-direct">
+        <a href="https://wa.me/522351037011" target="_blank" class="contact-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          WhatsApp directo
+        </a>
+        <a href="tel:+522351037011" class="contact-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.22 1.17 2 2 0 012.22 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.09a16 16 0 006 6l.86-.86a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+          235 103 7011
+        </a>
+      </div>
+    </div>
+    <div class="contact-form">
+      <div class="form-group">
+        <label class="form-label">Nombre completo</label>
+        <input class="form-input" type="text" placeholder="Ej. Juan García Martínez"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Municipio</label>
+        <input class="form-input" type="text" placeholder="Nombre de tu municipio y estado"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Cargo</label>
+        <select class="form-select">
+          <option value="">Selecciona tu cargo</option>
+          <option>Presidente Municipal</option>
+          <option>Síndico</option>
+          <option>Secretario del Ayuntamiento</option>
+          <option>Tesorero Municipal</option>
+          <option>Director de Área</option>
+          <option>Otro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Teléfono / WhatsApp</label>
+        <input class="form-input" type="tel" placeholder="10 dígitos"/>
+      </div>
+      <button class="form-submit" onclick="enviarFormulario()">Quiero agendar mi reunión gratuita →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <div class="footer-badge">HCE</div>
+          <span class="footer-wordmark">HCE Consultoría</span>
+        </div>
+        <p class="footer-tagline">Soluciones digitales para ayuntamientos mexicanos. Sistema de gestión municipal, capacitación y desarrollo a la medida.</p>
+        <a href="https://wa.me/522351037011?text=Hola%2C%20me%20interesa%20conocer%20el%20sistema%20de%20HCE%20Consultor%C3%ADa" target="_blank" class="btn btn-primary" style="font-size:.8rem;padding:.6rem 1.2rem;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Escríbenos por WhatsApp
+        </a>
+      </div>
+      <div>
+        <div class="footer-col-title">Servicios</div>
+        <ul class="footer-links">
+          <li><a href="#servicios">Sistema de Gestión Municipal</a></li>
+          <li><a href="#capacitaciones">Capacitación para Servidores</a></li>
+          <li><a href="#a-medida">Desarrollo a la medida</a></li>
+          <li><a href="#modulos">Módulos del sistema</a></li>
+          <li><a href="#demo">Demo del sistema</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Contacto</div>
+        <div class="footer-contact-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.22 1.17 2 2 0 012.22 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.09a16 16 0 006 6l.86-.86a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+          <a href="tel:+522351037011">235 103 7011</a>
+        </div>
+        <div class="footer-contact-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg>
+          <span>México · Veracruz</span>
+        </div>
+        <div class="footer-contact-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Normativa municipal mexicana</span>
+        </div>
+        <div class="footer-col-title" style="margin-top:1.5rem;">Empresa</div>
+        <ul class="footer-links">
+          <li><a href="#nosotros">Quiénes somos</a></li>
+          <li><a href="#normativa">Normativa y certificaciones</a></li>
+          <li><a href="#faq">Preguntas frecuentes</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 HCE Consultoría · Todos los derechos reservados</p>
+      <p>Sistema de Gestión Municipal · Hecho en México</p>
+    </div>
+  </div>
+</footer>
+
+<!-- BROCHURE (oculto) -->
+<div id="brochure-print" style="display:none;">
+  <div style="font-family:'Lexend',Arial,sans-serif;max-width:680px;margin:0 auto;padding:40px;color:#141414;">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+      <div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#484848,#2C2C2C);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.9rem;letter-spacing:.04em;">HCE</div>
+      <div><strong style="font-size:1.1rem;">HCE Consultoría</strong><br/><span style="font-size:.8rem;color:#6B645E;">Soluciones digitales para ayuntamientos</span></div>
+    </div>
+    <div style="height:2.5px;background:linear-gradient(90deg,#484848,#636363);border-radius:2px;margin-bottom:28px;"></div>
+    <h1 style="font-size:1.6rem;font-weight:800;margin-bottom:.4rem;line-height:1.2;letter-spacing:-.02em;">Sistema de Gestión Municipal<br/>+ Capacitaciones para Servidores Públicos</h1>
+    <p style="color:#6B645E;font-size:.93rem;margin-bottom:24px;line-height:1.7;">Digitaliza la atención ciudadana de tu ayuntamiento y capacita a tu equipo desde el primer día.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px;">
+      <div style="background:#FAF8F5;border-radius:10px;padding:16px;border-left:4px solid #484848;">
+        <strong style="font-size:.9rem;display:block;margin-bottom:4px;">Sistema de Gestión Municipal</strong>
+        <p style="font-size:.78rem;color:#6B645E;margin:0;line-height:1.55;">Control de solicitudes, padrón de beneficiarios, reportes automáticos, portal ciudadano y más.</p>
+      </div>
+      <div style="background:#FAF8F5;border-radius:10px;padding:16px;border-left:4px solid #484848;">
+        <strong style="font-size:.9rem;display:block;margin-bottom:4px;">Capacitación Plan 2026–2029</strong>
+        <p style="font-size:.78rem;color:#6B645E;margin:0;line-height:1.55;">4 módulos impartidos por instructores certificados. Tu equipo opera el sistema desde el primer día.</p>
+      </div>
+    </div>
+    <div style="background:#424242;border-radius:10px;padding:16px;margin-bottom:24px;display:grid;grid-template-columns:repeat(4,1fr);text-align:center;">
+      <div><span style="font-size:1.4rem;font-weight:800;color:#ADADAD;display:block;">20 min</span><span style="font-size:.72rem;color:#9C958F;">Reunión de diagnóstico</span></div>
+      <div><span style="font-size:1.4rem;font-weight:800;color:#ADADAD;display:block;">4</span><span style="font-size:.72rem;color:#9C958F;">Módulos de capacitación</span></div>
+      <div><span style="font-size:1.4rem;font-weight:800;color:#ADADAD;display:block;">2</span><span style="font-size:.72rem;color:#9C958F;">Instructores certificados</span></div>
+      <div><span style="font-size:1.4rem;font-weight:800;color:#ADADAD;display:block;">100%</span><span style="font-size:.72rem;color:#9C958F;">En la nube, sin instalar</span></div>
+    </div>
+    <div style="background:#FDF8F2;border:1.5px solid #484848;border-radius:10px;padding:16px;text-align:center;">
+      <strong style="font-size:.95rem;">¿Le interesa? Contáctenos hoy</strong><br/>
+      <span style="font-size:.85rem;color:#6B645E;">Tel. 235 103 7011 · WhatsApp: wa.me/522351037011</span>
+    </div>
+    <p style="font-size:.7rem;color:#9C958F;text-align:center;margin-top:20px;">HCE Consultoría · México · Soluciones digitales para ayuntamientos</p>
+  </div>
+</div>
+
+<!-- WHATSAPP -->
+<a href="https://wa.me/522351037011?text=Hola%2C%20me%20interesa%20conocer%20el%20sistema%20de%20gesti%C3%B3n%20municipal%20de%20HCE%20Consultor%C3%ADa" target="_blank" class="wa-btn" title="Escribir por WhatsApp">
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+  </svg>
+</a>
+
+<script>
+
+  // Mobile menu
+  const navMobileEl = document.getElementById('navMobile');
+  const navToggleEl = document.getElementById('navToggle');
+  function closeMobileMenu() {
+    navMobileEl.classList.remove('open');
+    const bars = navToggleEl.querySelectorAll('.nav-toggle-bar');
+    bars[0].style.transform = '';
+    bars[1].style.opacity = '1';
+    bars[2].style.transform = '';
+  }
+  navToggleEl.addEventListener('click', () => {
+    const isOpen = navMobileEl.classList.contains('open');
+    if (isOpen) {
+      closeMobileMenu();
+    } else {
+      navMobileEl.classList.add('open');
+      const bars = navToggleEl.querySelectorAll('.nav-toggle-bar');
+      bars[0].style.transform = 'translateY(5.5px) rotate(45deg)';
+      bars[1].style.opacity = '0';
+      bars[2].style.transform = 'translateY(-5.5px) rotate(-45deg)';
+    }
+  });
+  document.querySelectorAll('.nav-mobile-link, .nav-mobile-cta').forEach(el => {
+    el.addEventListener('click', closeMobileMenu);
+  });
+  document.addEventListener('click', (e) => {
+    if (!navMobileEl.contains(e.target) && !navToggleEl.contains(e.target)) {
+      closeMobileMenu();
+    }
+  });
+
+  // Navbar scroll effect
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 50);
+  }, { passive: true });
+
+  // Active nav link on scroll
+  const navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
+  const sections = document.querySelectorAll('section[id]');
+  const navObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const id = e.target.id;
+        navLinks.forEach(a => {
+          a.classList.remove('active');
+          if (a.getAttribute('href') === `#${id}`) a.classList.add('active');
+        });
+      }
+    });
+  }, { threshold: 0.35 });
+  sections.forEach(s => navObserver.observe(s));
+
+  // FAQ accordion
+  document.querySelectorAll('.faq-q').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.faq-item');
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    });
+  });
+
+  // Scroll reveal
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        revealObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  // Form submit → WhatsApp
+  function enviarFormulario() {
+    const nombre = document.querySelector('.form-input[placeholder*="Juan"]').value;
+    const municipio = document.querySelector('.form-input[placeholder*="municipio"]').value;
+    const tel = document.querySelector('.form-input[type="tel"]').value;
+    if (!nombre || !municipio || !tel) {
+      alert('Por favor completa todos los campos para continuar.');
+      return;
+    }
+    const msg = `Hola, soy ${nombre} del municipio de ${municipio}. Me interesa conocer el sistema de gestión municipal de HCE Consultoría. Mi teléfono es ${tel}.`;
+    window.open(`https://wa.me/522351037011?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+
+  // Brochure print
+  function descargarBrochure() {
+    const brochure = document.getElementById('brochure-print');
+    const original = document.body.innerHTML;
+    document.body.innerHTML = brochure.innerHTML;
+    window.print();
+    document.body.innerHTML = original;
+    location.reload();
+  }
+</script>
+</body>
+</html>

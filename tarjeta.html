@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tarjeta de Presentación — HCE Consultoría</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after {
+      margin: 0; padding: 0; box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+
+    /* ── TOKENS ── */
+    :root {
+      --gris-dk: #475569;
+      --gris:    #64748B;
+      --gris-lt: #94A3B8;
+      --gold:    #C9A84C;
+      --gold-lt: #E8C97A;
+      --stone:   #FAFAFA;
+      --white:   #FFFFFF;
+      --ink:     #1A1A2E;
+      --muted:   #6B7280;
+      --border:  #E5E7EB;
+    }
+
+    /* ══════════════════════════════════════════
+       SCREEN PREVIEW
+    ══════════════════════════════════════════ */
+    @media screen {
+      body {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 48px;
+        background: #D1D5DB;
+        padding: 60px 40px;
+        font-family: 'DM Sans', sans-serif;
+      }
+      .side-wrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+      .side-label {
+        font-family: 'DM Sans', sans-serif;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        color: rgba(0,0,0,.4);
+      }
+      .card {
+        width: 360px;
+        height: 200px;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 16px 48px rgba(0,0,0,.22), 0 2px 8px rgba(0,0,0,.1);
+        position: relative;
+      }
+      .print-info {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        color: rgba(0,0,0,.38);
+        background: rgba(255,255,255,.4);
+        backdrop-filter: blur(8px);
+        border-radius: 20px;
+        padding: 8px 18px;
+        margin-top: 16px;
+        font-family: 'DM Sans', sans-serif;
+      }
+      .print-info svg { opacity: .5; }
+      .print-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--gris-dk);
+        color: #fff;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 12px 24px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+        transition: background .2s;
+        margin-top: 8px;
+      }
+      .print-btn:hover { background: var(--gris); }
+    }
+
+    /* ══════════════════════════════════════════
+       PRINT LAYOUT
+    ══════════════════════════════════════════ */
+    @media print {
+      @page { size: 90mm 50mm; margin: 0; }
+      body { background: white; display: block; padding: 0; }
+      .side-label, .print-info, .print-btn { display: none; }
+      .side-wrapper { display: block; }
+      .card {
+        width: 90mm;
+        height: 50mm;
+        border-radius: 0;
+        page-break-after: always;
+        box-shadow: none;
+        overflow: hidden;
+        position: relative;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .card-front {
+        background: linear-gradient(160deg, #475569 0%, #64748B 60%, #94A3B8 100%) !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .card-back {
+        background: #FAFAFA !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      /* Font sizes recalibrated for mm */
+      .front-title    { font-size: 9.5mm !important; }
+      .front-company  { font-size: 2.2mm !important; }
+      .front-badge    { width: 6mm !important; height: 6mm !important; font-size: 1.8mm !important; border-radius: 1.2mm !important; }
+      .front-tagline  { font-size: 1.9mm !important; }
+      .front-srv      { font-size: 1.7mm !important; }
+      .back-logo      { font-size: 4mm !important; }
+      .back-country   { font-size: 1.8mm !important; }
+      .contact-row    { font-size: 2.5mm !important; }
+      .contact-icon   { width: 3.6mm !important; height: 3.6mm !important; }
+      .contact-lbl    { font-size: 1.7mm !important; }
+      .back-tagline   { font-size: 1.65mm !important; }
+      .back-qr        { width: 13mm !important; height: 13mm !important; border-radius: 1mm !important; }
+    }
+
+    /* ══════════════════════════════════════════
+       CARD — FRENTE (FRONT)
+    ══════════════════════════════════════════ */
+    .card-front {
+      background: linear-gradient(160deg, var(--gris-dk) 0%, var(--gris) 60%, var(--gris-lt) 100%);
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 7% 8%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Gold radial glow top-right */
+    .card-front::before {
+      content: '';
+      position: absolute;
+      top: -40%;
+      right: -20%;
+      width: 60%;
+      height: 120%;
+      background: radial-gradient(ellipse, rgba(201,168,76,.18) 0%, transparent 68%);
+      pointer-events: none;
+    }
+    /* Diagonal pattern overlay (like propuesta) */
+    .card-front::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 55%; height: 100%;
+      opacity: .06;
+      background: repeating-linear-gradient(
+        45deg, var(--gold) 0, var(--gold) 1px, transparent 0, transparent 50%
+      );
+      background-size: 14px 14px;
+      pointer-events: none;
+    }
+
+    /* Top row: mini badge + company name */
+    .front-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      z-index: 1;
+    }
+    .front-badge {
+      width: 22px;
+      height: 22px;
+      background: rgba(255,255,255,.09);
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 6.5px;
+      font-weight: 700;
+      color: rgba(255,255,255,.75);
+      letter-spacing: .04em;
+      flex-shrink: 0;
+    }
+    .front-company {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 8px;
+      font-weight: 500;
+      color: rgba(255,255,255,.65);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .front-company span { color: var(--gold-lt); }
+
+    /* Main logotype */
+    .front-main {
+      position: relative;
+      z-index: 1;
+    }
+    .front-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 28px;
+      font-weight: 400;
+      line-height: .96;
+      letter-spacing: -.025em;
+      color: #fff;
+    }
+    .front-title .accent { color: var(--gold-lt); }
+
+    /* Bottom: tagline + service pills */
+    .front-bottom {
+      position: relative;
+      z-index: 1;
+    }
+    .front-tagline {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 7.5px;
+      font-weight: 400;
+      color: rgba(255,255,255,.7);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      line-height: 1.55;
+      margin-bottom: 5px;
+    }
+    .front-services {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .front-srv {
+      display: inline-flex;
+      align-items: center;
+      gap: 3.5px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 6.5px;
+      font-weight: 500;
+      color: rgba(255,255,255,.65);
+      letter-spacing: .04em;
+    }
+    .front-srv::before {
+      content: '';
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--gold);
+      opacity: .8;
+      flex-shrink: 0;
+    }
+
+    /* ══════════════════════════════════════════
+       CARD — REVERSO (BACK)
+    ══════════════════════════════════════════ */
+    .card-back {
+      background: var(--stone);
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 7% 8%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Gold gradient top bar */
+    .card-back::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2.5px;
+      background: linear-gradient(90deg, var(--gris-dk) 0%, var(--gold) 50%, transparent 100%);
+    }
+
+    /* Very subtle bottom-right watermark */
+    .card-back::after {
+      content: 'HCE';
+      position: absolute;
+      bottom: -8px;
+      right: 6%;
+      font-family: 'DM Serif Display', serif;
+      font-size: 64px;
+      font-weight: 400;
+      color: rgba(0,0,0,.03);
+      letter-spacing: -.04em;
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Top row: wordmark + country */
+    .back-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      position: relative;
+      z-index: 1;
+    }
+    .back-logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--ink);
+      letter-spacing: -.01em;
+      line-height: 1;
+    }
+    .back-logo span { color: var(--gold); }
+    .back-country {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 6.5px;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,.28);
+      text-align: right;
+      line-height: 1.5;
+    }
+
+    /* Contact block */
+    .back-contact {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: relative;
+      z-index: 1;
+    }
+    .contact-row {
+      display: flex;
+      align-items: center;
+      gap: 5.5px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 8.5px;
+      color: #2E2E2E;
+      font-weight: 400;
+      line-height: 1;
+    }
+    .contact-icon {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+      color: var(--gold);
+      opacity: .85;
+    }
+    .contact-lbl {
+      font-size: 6px;
+      color: rgba(0,0,0,.3);
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-right: 1px;
+    }
+
+    /* Bottom row: tagline + QR */
+    .back-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      position: relative;
+      z-index: 1;
+    }
+    .back-tagline {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 6px;
+      color: rgba(0,0,0,.25);
+      font-weight: 500;
+      letter-spacing: .04em;
+      line-height: 1.6;
+      max-width: 68%;
+    }
+    .back-qr {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .back-qr img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══ FRENTE ══ -->
+  <div class="side-wrapper">
+    <div class="side-label">Frente</div>
+    <div class="card">
+      <div class="card-front">
+        <div class="front-top">
+          <div class="front-badge">HCE</div>
+          <span class="front-company">HCE <span>Consultoría</span></span>
+        </div>
+
+        <div class="front-main">
+          <div class="front-title">
+            HCE<br><span class="accent">Consultoría</span>
+          </div>
+        </div>
+
+        <div class="front-bottom">
+          <div class="front-tagline">Transformación digital<br>para el municipio moderno</div>
+          <div class="front-services">
+            <span class="front-srv">Sistema Municipal</span>
+            <span class="front-srv">Capacitación</span>
+            <span class="front-srv">Desarrollo</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ REVERSO ══ -->
+  <div class="side-wrapper">
+    <div class="side-label">Reverso</div>
+    <div class="card">
+      <div class="card-back">
+        <div class="back-top">
+          <div class="back-logo">HCE <span>Consultoría</span></div>
+          <div class="back-country">México<br>Veracruz</div>
+        </div>
+
+        <div class="back-contact">
+          <!-- Teléfono -->
+          <div class="contact-row">
+            <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.22 1.17 2 2 0 012.22 0h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11l-1.27 1.27a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0122 16.92z"/>
+            </svg>
+            <span class="contact-lbl">Tel</span>
+            235 103 7011
+          </div>
+          <!-- WhatsApp -->
+          <div class="contact-row">
+            <svg class="contact-icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+            </svg>
+            <span class="contact-lbl">WA</span>
+            wa.me/522351037011
+          </div>
+          <!-- Ubicación -->
+          <div class="contact-row">
+            <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="2" y1="12" x2="22" y2="12"/>
+              <path d="M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/>
+            </svg>
+            <span class="contact-lbl">Web</span>
+            hceconsultoria.mx
+          </div>
+        </div>
+
+        <div class="back-bottom">
+          <div class="back-tagline">
+            Sistema de Gestión Municipal<br>
+            Capacitación · Desarrollo a la medida
+          </div>
+          <!-- QR Code — hceconsultoria.mx -->
+          <div class="back-qr">
+            <img
+              src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fhceconsultoria.mx&bgcolor=FAFAFA&color=475569&margin=2&qzone=1"
+              alt="QR hceconsultoria.mx"
+              title="hceconsultoria.mx"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print hint -->
+  <button class="print-btn" onclick="window.print()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/>
+      <rect x="6" y="14" width="12" height="8"/>
+    </svg>
+    Imprimir tarjeta (Cmd+P / Ctrl+P)
+  </button>
+
+  <div class="print-info">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+    </svg>
+    Tamaño de impresión: 9 × 5 cm · Imprime con bleed o lleva el archivo a una imprenta
+  </div>
+
+</body>
+</html>
